@@ -16,6 +16,9 @@ namespace Helianz {
 		private string _statusText = "Memuat modul rekam medis, antrian & sinkronisasi...";
 		private static Image _splashBgImage = null;
 		private static Image _logoImage = null;
+		private DateTime _showTime = DateTime.MinValue;
+		private bool _isClosing = false;
+		private const int MIN_DISPLAY_MS = 1600;
 
 		///<summary>Launches the Helianz modern dental health splash screen.</summary>
 		public FormSplash() {
@@ -25,7 +28,7 @@ namespace Helianz {
 			_timerProgress = new Timer();
 			_timerProgress.Interval = 35;
 			_timerProgress.Tick += (s, e) => {
-				if (_progress < 0.95f) {
+				if (!_isClosing && _progress < 0.95f) {
 					_progress += 0.02f;
 					if (_progress > 0.4f && _progress < 0.7f) {
 						_statusText = "Menghubungkan layanan klinik & middle-tier...";
@@ -35,6 +38,52 @@ namespace Helianz {
 					Invalidate();
 				}
 			};
+		}
+
+		public new void Show() {
+			_showTime = DateTime.Now;
+			base.Show();
+			this.Refresh();
+			Application.DoEvents();
+		}
+
+		public new void Show(IWin32Window owner) {
+			_showTime = DateTime.Now;
+			base.Show(owner);
+			this.Refresh();
+			Application.DoEvents();
+		}
+
+		public new void Close() {
+			CloseSmooth();
+		}
+
+		public void CloseImmediate() {
+			base.Close();
+		}
+
+		public void CloseSmooth() {
+			if (_isClosing) return;
+			_isClosing = true;
+			_progress = 1.0f;
+			_statusText = "Selesai! Membuka Helianz Dental...";
+			this.Refresh();
+			Application.DoEvents();
+
+			int elapsed = (_showTime == DateTime.MinValue) ? MIN_DISPLAY_MS : (int)(DateTime.Now - _showTime).TotalMilliseconds;
+			int remain = Math.Max(40, MIN_DISPLAY_MS - elapsed);
+
+			Timer timerClose = new Timer();
+			timerClose.Interval = remain;
+			timerClose.Tick += (s, e) => {
+				timerClose.Stop();
+				timerClose.Dispose();
+				try {
+					base.Close();
+					this.Dispose();
+				} catch { }
+			};
+			timerClose.Start();
 		}
 
 		private static void LoadSplashImages() {
