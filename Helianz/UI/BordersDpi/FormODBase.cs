@@ -131,18 +131,32 @@ namespace Helianz {
 			get {
 				if(_defaultAppIcon==null) {
 					try {
-						string iconPath=System.IO.Path.Combine(Application.StartupPath,"Misc","App.ico");
-						if(System.IO.File.Exists(iconPath)) {
-							_defaultAppIcon=new Icon(iconPath);
-						}
-						else {
-							string resIcon=System.IO.Path.Combine(Application.StartupPath,"Resources","HelianzMain.ico");
-							if(System.IO.File.Exists(resIcon)) {
-								_defaultAppIcon=new Icon(resIcon);
-							}
-						}
+						_defaultAppIcon=WpfControls.Properties.Resources.Icon;
 					}
 					catch { }
+					if(_defaultAppIcon==null) {
+						try {
+							_defaultAppIcon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+						}
+						catch { }
+					}
+					if(_defaultAppIcon==null) {
+						try {
+							string[] candidates = new string[] {
+								System.IO.Path.Combine(Application.StartupPath,"Misc","App.ico"),
+								System.IO.Path.Combine(Application.StartupPath,"Resources","HelianzMain.ico"),
+								System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Resources","HelianzMain.ico"),
+								System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Misc","App.ico")
+							};
+							foreach (string p in candidates) {
+								if (System.IO.File.Exists(p)) {
+									_defaultAppIcon=new Icon(p);
+									break;
+								}
+							}
+						}
+						catch { }
+					}
 				}
 				return _defaultAppIcon;
 			}

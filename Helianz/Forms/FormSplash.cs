@@ -38,29 +38,52 @@ namespace Helianz {
 		}
 
 		private static void LoadSplashImages() {
-			if (_splashBgImage != null) return;
+			if (_splashBgImage != null && _logoImage != null) return;
 			try {
-				string resPath = Path.Combine(Application.StartupPath, "Resources", "dental_splash.jpg");
-				if (File.Exists(resPath)) {
-					_splashBgImage = Image.FromFile(resPath);
-				}
-				string logoPath = Path.Combine(Application.StartupPath, "Resources", "dental_logo.png");
-				if (File.Exists(logoPath)) {
-					_logoImage = Image.FromFile(logoPath);
+				Assembly asm = Assembly.GetExecutingAssembly();
+				string[] names = asm.GetManifestResourceNames();
+				foreach (string name in names) {
+					if (_splashBgImage == null && name.EndsWith("dental_splash.jpg", StringComparison.OrdinalIgnoreCase)) {
+						using (Stream stream = asm.GetManifestResourceStream(name)) {
+							if (stream != null) {
+								using (MemoryStream ms = new MemoryStream()) {
+									stream.CopyTo(ms);
+									_splashBgImage = Image.FromStream(ms);
+								}
+							}
+						}
+					}
+					if (_logoImage == null && name.EndsWith("dental_logo.png", StringComparison.OrdinalIgnoreCase)) {
+						using (Stream stream = asm.GetManifestResourceStream(name)) {
+							if (stream != null) {
+								using (MemoryStream ms = new MemoryStream()) {
+									stream.CopyTo(ms);
+									_logoImage = Image.FromStream(ms);
+								}
+							}
+						}
+					}
 				}
 			} catch { }
 
-			if (_splashBgImage == null) {
+			if (_splashBgImage == null || _logoImage == null) {
 				try {
-					Assembly asm = Assembly.GetExecutingAssembly();
-					using (Stream stream = asm.GetManifestResourceStream("Helianz.Resources.dental_splash.jpg")) {
-						if (stream != null) {
-							_splashBgImage = Image.FromStream(stream);
+					string[] searchDirs = new string[] {
+						Application.StartupPath,
+						Path.Combine(Application.StartupPath, "Resources"),
+						AppDomain.CurrentDomain.BaseDirectory,
+						Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources"),
+						Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "Resources"),
+						Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "Helianz", "Resources")
+					};
+					foreach (string dir in searchDirs) {
+						if (_splashBgImage == null) {
+							string p = Path.Combine(dir, "dental_splash.jpg");
+							if (File.Exists(p)) _splashBgImage = Image.FromFile(p);
 						}
-					}
-					using (Stream stream = asm.GetManifestResourceStream("Helianz.Resources.dental_logo.png")) {
-						if (stream != null) {
-							_logoImage = Image.FromStream(stream);
+						if (_logoImage == null) {
+							string p = Path.Combine(dir, "dental_logo.png");
+							if (File.Exists(p)) _logoImage = Image.FromFile(p);
 						}
 					}
 				} catch { }

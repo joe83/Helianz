@@ -163,6 +163,20 @@ foreach ($dll in $nativeDlls) {
 	}
 }
 
+# Copy Resources directory with dental artwork and icons
+$resSrc = Join-Path $PSScriptRoot "Helianz\Resources"
+if (Test-Path $resSrc) {
+	$resDst = Join-Path $OutputDir "Resources"
+	if (-not (Test-Path $resDst)) { New-Item -ItemType Directory -Path $resDst -Force | Out-Null }
+	Copy-Item -Path "$resSrc\*" -Destination $resDst -Recurse -Force
+}
+$miscSrc = Join-Path $PSScriptRoot "Helianz\Misc"
+if (Test-Path $miscSrc) {
+	$miscDst = Join-Path $OutputDir "Misc"
+	if (-not (Test-Path $miscDst)) { New-Item -ItemType Directory -Path $miscDst -Force | Out-Null }
+	Copy-Item -Path "$miscSrc\*" -Destination $miscDst -Recurse -Force
+}
+
 $stopwatch.Stop()
 Write-Host ""
 Write-Host "========================================================" -ForegroundColor Green
