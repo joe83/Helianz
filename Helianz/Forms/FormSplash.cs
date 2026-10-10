@@ -12,13 +12,13 @@ namespace Helianz {
 	///<summary>Modern, premium SaaS splash screen with dental health thematic artwork for Helianz Dental Practice Management.</summary>
 	public partial class FormSplash : Form {
 		private Timer _timerProgress;
-		private float _progress = 0.15f;
-		private string _statusText = "Memuat modul rekam medis, antrian & sinkronisasi...";
+		private float _progress = 0.12f;
+		private string _statusText = "Memuat modul rekam medis, odontogram & antrian...";
 		private static Image _splashBgImage = null;
 		private static Image _logoImage = null;
 		private DateTime _showTime = DateTime.MinValue;
 		private bool _isClosing = false;
-		private const int MIN_DISPLAY_MS = 1600;
+		private const int MIN_DISPLAY_MS = 3200;
 
 		///<summary>Launches the Helianz modern dental health splash screen.</summary>
 		public FormSplash() {
@@ -26,14 +26,16 @@ namespace Helianz {
 			DoubleBuffered = true;
 			LoadSplashImages();
 			_timerProgress = new Timer();
-			_timerProgress.Interval = 35;
+			_timerProgress.Interval = 40;
 			_timerProgress.Tick += (s, e) => {
-				if (!_isClosing && _progress < 0.95f) {
-					_progress += 0.02f;
-					if (_progress > 0.4f && _progress < 0.7f) {
-						_statusText = "Menghubungkan layanan klinik & middle-tier...";
-					} else if (_progress >= 0.7f) {
-						_statusText = "Menyiapkan antarmuka pengguna...";
+				if (!_isClosing && _progress < 0.96f) {
+					_progress += 0.012f;
+					if (_progress > 0.30f && _progress < 0.60f) {
+						_statusText = "Menghubungkan layanan klinik & database cloud...";
+					} else if (_progress >= 0.60f && _progress < 0.85f) {
+						_statusText = "Memverifikasi hak akses & sinkronisasi middle-tier...";
+					} else if (_progress >= 0.85f) {
+						_statusText = "Menyiapkan antarmuka pengguna Helianz...";
 					}
 					Invalidate();
 				}
