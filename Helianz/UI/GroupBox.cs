@@ -1,4 +1,4 @@
-﻿using HelianzBusiness;
+using HelianzBusiness;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -151,20 +151,25 @@ namespace Helianz.UI{//Jordan is the only one allowed to edit this file
 			using Brush brushCorners=new SolidBrush(colorParent);
 			g.FillRectangle(brushCorners,ClientRectangle);//can't draw this rect with smoothing on, or an upper left border remains
 			g.SmoothingMode=SmoothingMode.HighQuality;
-			float radius=LayoutManager.ScaleF(4f);
+			g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+			float radius=LayoutManager.ScaleF(5f);
 			using GraphicsPath graphicsPath=GraphicsHelper.GetRoundedPath(new RectangleF(0,0,Width-1,Height-1),radius);
-			Brush brush=new SolidBrush(BackColor);
+			using Brush brush=new SolidBrush(BackColor);
 			g.FillPath(brush,graphicsPath);
 			if(ColorBackLabel!=Color.Empty){
 				SizeF sizeF=g.MeasureString(Text,Font);
-				RectangleF rectangleF=new RectangleF(LayoutManager.Scale(5),1,sizeF.Width,sizeF.Height);
+				RectangleF rectangleF=new RectangleF(LayoutManager.Scale(6),1,sizeF.Width,sizeF.Height);
 				using Brush brushBackLabel=new SolidBrush(ColorBackLabel);
 				g.FillRectangle(brushBackLabel,rectangleF);
 			}
 			if(DrawBorder){
-				g.DrawPath(Pens.Silver,graphicsPath);
+				using Pen penBorder=new Pen(Color.FromArgb(203,213,225),1f);//#CBD5E1
+				g.DrawPath(penBorder,graphicsPath);
 			}
-			g.DrawString(Text,Font,Brushes.Black,LayoutManager.Scale(5),1);//yes, this is one pixel lower than original so that it doesn't touch the top line.	
+			if(!string.IsNullOrEmpty(Text)) {
+				using SolidBrush brushText=new SolidBrush(Color.FromArgb(30,41,59));//Slate-800
+				g.DrawString(Text,Font,brushText,LayoutManager.Scale(6),1);
+			}	
 		}
 
 

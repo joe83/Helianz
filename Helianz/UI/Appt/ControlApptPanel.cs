@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -70,7 +70,7 @@ namespace Helianz.UI{
 		///<summary>Stores the shading info for the provider bars on the left of the appointments module.  First dim is number of visible providers.  Second dim is vertical cells for different times.  Ignores RowsPerIncr. For example 10 MinPerIncr and 2 RowsPerIncr will have 6 cells per hour here.</summary>
 		private int[,] _provBar;
 		///<summary>Radius of the corner of appts at 96dpi. Subtle.</summary>
-		private static float _radiusCorn=2;
+		private static float _radiusCorn=4f;
 		///<summary>Rows per hour.  Derived from 60/MinPerIncr*RowsPerIncr</summary>
 		private float _rowsPerHr=6;
 		///<summary>This is used to show the provbars for day view, but not show them for week view. It's handy, but not very rigorous.</summary>
@@ -123,15 +123,15 @@ namespace Helianz.UI{
 		private SolidBrush _brushTextBlack=(SolidBrush)Brushes.Black;
 		private SolidBrush _brushTimeBar=(SolidBrush)Brushes.LightGray;
 		private SolidBrush _brushWhite=(SolidBrush)Brushes.White;
-		private Pen _penBlack=Pens.Black;		
+		private Pen _penBlack=new Pen(Color.FromArgb(148,163,184),1f);//#94A3B8 soft slate card border
 		private Pen _penHorizBlack=Pens.Black;
-		private Pen _penHorizDark=Pens.DarkSlateGray;
-		private Pen _penHorizMinutes=Pens.LightGray;
+		private Pen _penHorizDark=new Pen(Color.FromArgb(203,213,225),1f);//#CBD5E1
+		private Pen _penHorizMinutes=new Pen(Color.FromArgb(241,245,249),1f);//#F1F5F9
 		///<summary>On the left bar of each appt, the horizontal lines for time divisions</summary>
-		private Pen _penTimeDiv=Pens.Silver;
+		private Pen _penTimeDiv=new Pen(Color.FromArgb(203,213,225),1f);//#CBD5E1
 		///<summary>Width gets set below, and color gets reset.</summary>
-		private Pen _penTimeLine=new Pen(Color.Red);
-		private Pen _penVertPrimary=Pens.DarkGray;
+		private Pen _penTimeLine=new Pen(Color.FromArgb(239,68,68),1.5f);//#EF4444 Red timeline
+		private Pen _penVertPrimary=new Pen(Color.FromArgb(226,232,240),1f);//#E2E8F0
 		private Pen _penVertWhite=Pens.White;
 		///<summary>This is the main font.  Used for appts, not timebars. Will change, based on user setting.</summary>
 		private Font _font=new Font(FontFamily.GenericSansSerif,8f);

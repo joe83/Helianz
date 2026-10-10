@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -88,17 +88,17 @@ namespace Helianz.UI{
 		#region Fields - Private Static
 		//Colors etc are static and shared among all comboboxes for life of program. Not disposed
 		///<summary></summary>
-		private static SolidBrush _brushDisabledBack=new SolidBrush(Color.FromArgb(204,204,204));//copied built-in color
+		private static SolidBrush _brushDisabledBack=new SolidBrush(Color.FromArgb(241,245,249));//#F1F5F9
 		///<summary></summary>
-		private static SolidBrush _brushDisabledText=new SolidBrush(Color.FromArgb(109,109,109));
+		private static SolidBrush _brushDisabledText=new SolidBrush(Color.FromArgb(148,163,184));//#94A3B8
 		///<summary></summary>
-		private static SolidBrush _brushHover=new SolidBrush(Color.FromArgb(229,241,251));//light blue
+		private static SolidBrush _brushHover=new SolidBrush(Color.FromArgb(248,250,252));//#F8FAFC
 		///<summary></summary>
-		private static Pen _penArrow=new Pen(Color.FromArgb(20,20,20),1.5f);
+		private static Pen _penArrow=new Pen(Color.FromArgb(71,85,105),1.5f);//#475569
 		///<summary></summary>
-		private static Pen _penHoverOutline=new Pen(Color.FromArgb(0,120,215));//blue
+		private static Pen _penHoverOutline=new Pen(Color.FromArgb(59,130,246),1.5f);//#3B82F6
 		///<summary></summary>
-		private static Pen _penOutline=new Pen(Color.FromArgb(173,173,173),1);
+		private static Pen _penOutline=new Pen(Color.FromArgb(203,213,225),1);//#CBD5E1
 		#endregion Fields - Private Static
 
 		#region Fields - Private

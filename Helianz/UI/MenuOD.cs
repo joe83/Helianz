@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -235,7 +235,8 @@ Boilerplate for the new WpfControls.UI.Menu is over in Menu.xaml.cs
 
 		protected override void OnPaint(PaintEventArgs e){
 			base.OnPaint(e);
-			e.Graphics.DrawLine(Pens.SlateGray,0,Height-1,Width,Height-1);//line under menu. Looks good at 96dpi, but creates a double line when scaled.  No simple solution.
+			using Pen penLine=new Pen(Color.FromArgb(226,232,240),1f);//#E2E8F0
+			e.Graphics.DrawLine(penLine,0,Height-1,Width,Height-1);
 		}
 
 		protected override void OnResize(EventArgs e){
@@ -387,43 +388,29 @@ Boilerplate for the new WpfControls.UI.Menu is over in Menu.xaml.cs
 		#endregion Methods - Private
 	}
 
-	/// <summary>This custom renderer is based on Professional to give us a nice modern look.  Then, we could also tweak a lot of drawing here if we had time.</summary>
+	internal class ModernMenuColorTable : ProfessionalColorTable {
+		public override Color MenuItemSelected => Color.FromArgb(219, 234, 254); //#DBEAFE
+		public override Color MenuItemSelectedGradientBegin => Color.FromArgb(241, 245, 249);
+		public override Color MenuItemSelectedGradientEnd => Color.FromArgb(219, 234, 254);
+		public override Color MenuItemPressedGradientBegin => Color.FromArgb(219, 234, 254);
+		public override Color MenuItemPressedGradientEnd => Color.FromArgb(191, 219, 254);
+		public override Color MenuBorder => Color.FromArgb(203, 213, 225); //#CBD5E1
+		public override Color ToolStripDropDownBackground => Color.White;
+		public override Color ImageMarginGradientBegin => Color.FromArgb(248, 250, 252);
+		public override Color ImageMarginGradientMiddle => Color.FromArgb(248, 250, 252);
+		public override Color ImageMarginGradientEnd => Color.FromArgb(241, 245, 249);
+		public override Color SeparatorDark => Color.FromArgb(226, 232, 240); //#E2E8F0
+		public override Color SeparatorLight => Color.White;
+	}
+
+	/// <summary>This custom renderer provides a crisp modern SaaS menu design.</summary>
 	internal class MenuRenderer:ToolStripProfessionalRenderer{
+		public MenuRenderer() : base(new ModernMenuColorTable()) { }
+
 		protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e){
-			//ToolStripItemTextRenderEventArgs eNew=new ToolStripItemTextRenderEventArgs(
-			//	e.Graphics,e.Item,e.Text,e.TextRectangle,Color.Red,e.TextFont,e.TextFormat);
+			e.Graphics.TextRenderingHint=System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 			base.OnRenderItemText(e);
-			//or, we could draw the whole thing ourselves here
-			/*
-			MenuItemOD menuItemOD=e.Item as MenuItemOD;
-			if(menuItemOD==null){
-				return;
-			}
-			Graphics g=e.Graphics;//no dispose ref
-			g.TextRenderingHint=TextRenderingHint.ClearTypeGridFit;
-			SolidBrush brushText=new SolidBrush(e.TextColor);
-			StringFormat stringFormat=new StringFormat();
-			//stringFormat.FormatFlags=StringFormatFlags.NoWrap;
-			stringFormat.LineAlignment=StringAlignment.Center;
-			g.DrawString(e.Text,e.TextFont,brushText,e.TextRectangle,stringFormat);
-			brushText?.Dispose();
-			stringFormat?.Dispose();*/
 		}
-
-		//protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e){
-			//ToolStripItemRenderEventArgs eNew=new ToolStripItemRenderEventArgs(
-			//base.OnRenderMenuItemBackground(e);
-			//e.Graphics.FillRectangle(Brushes.Green,e.Item.ContentRectangle);//content rectangle is very small
-		//}
-
-		//protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e){
-			//ToolStripRenderEventArgs eNew=new ToolStripRenderEventArgs(
-			//base.OnRenderToolStripBorder(e);
-			//This worked identical to the way we do it now, in OnPaint
-			//e.Graphics.DrawLine(Pens.Black,0,e.ToolStrip.Height-1,e.ToolStrip.Width,e.ToolStrip.Height-1);
-		//}
-
-
 	}
 
 }

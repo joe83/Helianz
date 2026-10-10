@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -242,16 +242,13 @@ namespace Helianz.UI{
 					}
 					rectangle=new Rectangle((int)_xPos[c]+LayoutManager.Scale(4),(int)_yPos[r+1],
 						(int)widthCell-LayoutManager.Scale(8),(int)_heightCell);
-					using SolidBrush brushSelected=new SolidBrush(Color.FromArgb(70,120,180));//smokey blue to let the orange pop
-						//70,120,240));Pretty good. Solid pleasant blue.
+					using SolidBrush brushSelected=new SolidBrush(Color.FromArgb(37,99,235));//#2563EB
 					g.FillRectangle(brushSelected,rectangle);
 				}
 			}
-			//}
 			//Today outline===============================================================================================
-			Color colorToday=Color.FromArgb(255,130,0);
-			using Pen penToday=new Pen(colorToday);
-			//if(_monthShowing.Month==DateTime.Today.Month){//today is showing. Can't do this. Could be dimmed
+			Color colorToday=Color.FromArgb(59,130,246);//#3B82F6
+			using Pen penToday=new Pen(colorToday,1.5f);
 				for(int c=0;c<7;c++){
 					for(int r=0;r<6;r++){
 						if(_arrayDates[c,r]!=DateTime.Today){
@@ -262,7 +259,6 @@ namespace Helianz.UI{
 						g.DrawRectangle(penToday,rectangle);
 					}
 				}
-			//}
 			//Hover buttons================================================================================================
 			Point pointMouse=PointToClient(Control.MousePosition);//introducing variable for debugging
 			if(_rectangleMonthLeft.Contains(pointMouse)){

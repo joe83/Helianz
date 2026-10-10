@@ -1,4 +1,4 @@
-﻿using Health.Direct.Common.Extensions;
+using Health.Direct.Common.Extensions;
 using HelianzBusiness;
 using System;
 using System.Collections.Generic;
@@ -64,30 +64,31 @@ namespace Helianz.UI {
 		protected override void OnPaint(PaintEventArgs e){
 			Graphics g=e.Graphics;
 			g.SmoothingMode=SmoothingMode.HighQuality;
-			g.Clear(Color.White);
+			g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+			g.Clear(Color.FromArgb(241,245,249));//#F1F5F9 container
 			StringFormat stringFormat=new StringFormat(StringFormatFlags.NoWrap);
 			stringFormat.LineAlignment=StringAlignment.Center;
 			stringFormat.Alignment=StringAlignment.Near;//left
 			int heightLine=Height/Items.Count;
 			for(int i=0; i<Items.Count; i++) {
-				bool isSelected=false;
-				if(_selectedIndex==i){
-					isSelected=true;
-				}
-				Color colorBack=Color.White;
-				Color colorText=ColorOD.Gray(30);//not quite black
+				bool isSelected=(_selectedIndex==i);
+				Color colorBack=Color.FromArgb(241,245,249);
+				Color colorText=Color.FromArgb(71,85,105);//#475569
 				if(_hoverIndex==i){
-					colorBack=Color.FromArgb(248,249,255);//ColorOD.Hover=229,239,251, which is just too dark for this control
-					//unfortunately, because of all the other blue, this just looks light gray.
+					colorBack=Color.FromArgb(248,250,252);
 				}
 				if(isSelected){
-					colorBack=Color.FromArgb(220,230,255);//light blue
-					colorText=Color.FromArgb(0,20,255);//bright blue
+					colorBack=Color.FromArgb(219,234,254);//#DBEAFE
+					colorText=Color.FromArgb(30,64,175);//#1E40AF
 				}
 				using SolidBrush solidBrushBack=new SolidBrush(colorBack);
 				using SolidBrush solidBrushText=new SolidBrush(colorText);
-				using Pen penLines=new Pen(colorText);
+				using Pen penLines=new Pen(colorText, 1.2f);
 				g.FillRectangle(solidBrushBack,new Rectangle(0,i*heightLine,Width,heightLine));
+				if(isSelected) {
+					using SolidBrush brushIndicator=new SolidBrush(Color.FromArgb(37,99,235));
+					g.FillRectangle(brushIndicator,new Rectangle(0,i*heightLine,LayoutManager.Scale(3),heightLine));
+				}
 				Rectangle rectangleText=new Rectangle(Width/2,i*heightLine+1,Width/2,heightLine);
 				g.DrawString(Items[i],this.Font,solidBrushText,rectangleText,stringFormat);
 				if(i==0){//day
@@ -95,11 +96,9 @@ namespace Helianz.UI {
 				}
 				else{//week
 					g.DrawRectangle(penLines,LayoutManager.Scale(8),heightLine+LayoutManager.Scale(5),LayoutManager.Scale(25),LayoutManager.Scale(10));
-
 				}
 			}
-			Color colorBorder=ColorOD.Gray(190);
-			using Pen penBorder=new Pen(colorBorder);
+			using Pen penBorder=new Pen(Color.FromArgb(203,213,225),1f);//#CBD5E1
 			g.DrawRectangle(penBorder,new Rectangle(0,0,Width-1,Height-1));
 		}
 		#endregion Event - Event Handlers - OnPaint
