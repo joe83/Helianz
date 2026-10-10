@@ -126,6 +126,28 @@ namespace Helianz {
 		#endregion Designer
 
 		#region Constructor
+		private static Icon _defaultAppIcon=null;
+		public static Icon DefaultAppIcon {
+			get {
+				if(_defaultAppIcon==null) {
+					try {
+						string iconPath=System.IO.Path.Combine(Application.StartupPath,"Misc","App.ico");
+						if(System.IO.File.Exists(iconPath)) {
+							_defaultAppIcon=new Icon(iconPath);
+						}
+						else {
+							string resIcon=System.IO.Path.Combine(Application.StartupPath,"Resources","HelianzMain.ico");
+							if(System.IO.File.Exists(resIcon)) {
+								_defaultAppIcon=new Icon(resIcon);
+							}
+						}
+					}
+					catch { }
+				}
+				return _defaultAppIcon;
+			}
+		}
+
 		public FormODBase() {
 			#region Designer Properties
 			//these properties show as default values in the extended designer UIs
@@ -143,6 +165,9 @@ namespace Helianz {
 			this.Text="Form";
 			this.BackColor=ColorOD.Background;
 			this.Font=new Font("Microsoft Sans Serif",8.25f);//fixes a lot of scaling issues.
+			if(DefaultAppIcon!=null) {
+				this.Icon=DefaultAppIcon;
+			}
 			#endregion
 			this.Shown+=new EventHandler(this.ODForm_Shown);
 			this.FormClosing+=new FormClosingEventHandler(this.ODForm_FormClosing);
@@ -836,7 +861,10 @@ namespace Helianz {
 			}
 			Rectangle rectangleIcon=new Rectangle(MaxInset()+5,MaxInset()+4,Scale(20),Scale(20));
 			if(ShowIcon){
-				g.DrawImage(Icon.ToBitmap(),rectangleIcon);
+				Icon iconToDraw=DefaultAppIcon ?? this.Icon;
+				if(iconToDraw!=null) {
+					g.DrawImage(iconToDraw.ToBitmap(),rectangleIcon);
+				}
 			}
 			if(_fontTitle==null){
 				RectangleF rectangleText=new RectangleF(MaxInset()+ScaleF(30),MaxInset()+ScaleF(7),

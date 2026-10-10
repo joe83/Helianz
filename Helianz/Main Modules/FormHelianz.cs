@@ -179,6 +179,9 @@ namespace Helianz{
 			}
 			InitializeComponent();
 			InitializeLayoutManager();
+			if(FormODBase.DefaultAppIcon!=null) {
+				this.Icon=FormODBase.DefaultAppIcon;
+			}
 			if(LayoutManagerForms.IsTestingMode()){//For rapid testing, we need it to start center screen, not max.
 				/*
 				WindowState=FormWindowState.Normal;
