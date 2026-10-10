@@ -15,25 +15,25 @@ namespace Helianz.UI {
 		#endregion Fields - Public
 
 		#region Fields - Private Static Colors
-		private static Color _colorBorder=Color.FromArgb(28,81,128);
+		private static Color _colorBorder=Color.FromArgb(203,213,225);//#CBD5E1 Slate 300
 		///<summary>This brighter border color is used for hover and pressed.</summary>
-		private static Color _colorBorderHover=Color.FromArgb(0,110,190);
+		private static Color _colorBorderHover=Color.FromArgb(59,130,246);//#3B82F6 Blue 500
 		///<summary>The top gradient color.</summary>
-		private static Color _colorMainTop=Color.FromArgb(255,255,255);
+		private static Color _colorMainTop=Color.FromArgb(255,255,255);//#FFFFFF
 		///<summary>The bottom gradient color.</summary>
-		private static Color _colorMainBottom=Color.FromArgb(225,232,235);//205,212,215);
+		private static Color _colorMainBottom=Color.FromArgb(248,250,252);//#F8FAFC
 		///<summary>The top gradient color when pressed.</summary>
-		private static Color _colorPressedTop=Color.FromArgb(255,255,255);
+		private static Color _colorPressedTop=Color.FromArgb(241,245,249);//#F1F5F9
 		///<summary>The bottom gradient color when pressed.</summary>
-		private static Color _colorPressedBottom=Color.FromArgb(175,185,190);
-		private static Color _colorText=Color.FromArgb(0,0,0);
-		///<summary>The white glow that shows .5 pixels to the lower right behind the text.</summary>
-		private static Color _colorTextGlow=Color.FromArgb(255,255,255);
+		private static Color _colorPressedBottom=Color.FromArgb(226,232,240);//#E2E8F0
+		private static Color _colorText=Color.FromArgb(30,41,59);//#1E293B Slate 800
+		///<summary>The glow color - set to transparent for crisp modern flat typography.</summary>
+		private static Color _colorTextGlow=Color.Transparent;
 		///<summary>The gray text when this button is disabled.</summary>
-		private static Color _colorTextDisabled=Color.FromArgb(161,161,146);
+		private static Color _colorTextDisabled=Color.FromArgb(148,163,184);//#94A3B8
 		//Since these are static, one shared copy of each will persist for the life of the program
 		private static Pen _penBorder=new Pen(_colorBorder);
-		private static Pen _penBorderHover=new Pen(_colorBorderHover,1.7f);//remember, known bug in GDI+ does not scale lines <= 1.5, which affected certain decisions.
+		private static Pen _penBorderHover=new Pen(_colorBorderHover,1.5f);
 		private static LinearGradientBrush _brushMain=new LinearGradientBrush(new Point(0,0),new Point(0,24),_colorMainTop,_colorMainBottom);
 		private static LinearGradientBrush _brushPressed=new LinearGradientBrush(new Point(0,0),new Point(0,24),_colorPressedTop,_colorPressedBottom);
 		private static Brush _brushText=new SolidBrush(_colorText);

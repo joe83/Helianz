@@ -76,24 +76,24 @@ using Helianz.UI;
 		#region Fields - Private Static Drawing
 		//These static drawing objects never get disposed; just used repeatedly by all the various grids.
 		//Colors-------------------------------------------------------------------------------------------------
-		private static Color _colorHover=Color.FromArgb(247,251,253);//ColorOD.Hover=229,239,251, but that's too dark for a grid
+		private static Color _colorHover=Color.FromArgb(240,249,255);//#F0F9FF soft sky hover
 		///<summary>The gray text when a button is disabled.</summary>
-		private static Color _colorTextDisabled=Color.FromArgb(161,161,146);
-		private static Color _colorTitleTop=Color.FromArgb(156,175,230);
+		private static Color _colorTextDisabled=Color.FromArgb(148,163,184);//#94A3B8
+		private static Color _colorTitleTop=Color.FromArgb(24,60,120);//#183C78 Deep Brand Navy
 		///<summary>This is a little bit misused.  Review.</summary>
-		private static Color _colorTitleBottom=Color.FromArgb(60,90,150);
+		private static Color _colorTitleBottom=Color.FromArgb(15,40,90);//#0F285A Dark Slate Navy
 		//Brushes------------------------------------------------------------------------------------------------
-		private static SolidBrush _brushBackground=new SolidBrush(Color.FromArgb(252,253,254));
-		private static SolidBrush _brushHeaderBackground=new SolidBrush(Color.FromArgb(223,234,245));//#DFEAF5
-		private static SolidBrush _brushHeaderText=(SolidBrush)Brushes.Black;
+		private static SolidBrush _brushBackground=new SolidBrush(Color.FromArgb(255,255,255));
+		private static SolidBrush _brushHeaderBackground=new SolidBrush(Color.FromArgb(241,245,249));//#F1F5F9 Slate 100
+		private static SolidBrush _brushHeaderText=new SolidBrush(Color.FromArgb(51,65,85));//#334155 Slate 700
 		private static SolidBrush _brushTitleText=(SolidBrush)Brushes.White;
 		//Pens---------------------------------------------------------------------------------------------------
 		///<summary>Review.  Also separates column headers and is line below headers.  Also used in a few other places where darker line needed.  Maybe change name _penGridlineDark?</summary>
-		private static Pen _penColumnSeparator=new Pen(Color.FromArgb(120,120,120));//	#787878
+		private static Pen _penColumnSeparator=new Pen(Color.FromArgb(203,213,225));//#CBD5E1 Slate 300
 		///<summary>Seems to only be used once as the line between title and headers.</summary>
-		private static Pen _penGridInnerLine=new Pen(Color.FromArgb(102,102,122));//	#66667A
-		private static Pen _penGridline=new Pen(Color.FromArgb(220,220,220));
-		private static Pen _penOutline=new Pen(Color.FromArgb(77,100,147));//#4d6493
+		private static Pen _penGridInnerLine=new Pen(Color.FromArgb(203,213,225));//#CBD5E1
+		private static Pen _penGridline=new Pen(Color.FromArgb(226,232,240));//#E2E8F0 Slate 200
+		private static Pen _penOutline=new Pen(Color.FromArgb(203,213,225));//#CBD5E1
 		#endregion Fields - Private Static Drawing
 
 		#region Fields - Private Drawing
@@ -110,7 +110,7 @@ using Helianz.UI;
 
 		#region Fields - Private for Properties
 		private bool _addButtonEnabled=true;
-		private Color _colorSelectedRow=Color.FromArgb(205,220,235);
+		private Color _colorSelectedRow=Color.FromArgb(219,234,254);//#DBEAFE Modern soft blue selected row
 			//186,199,219);//recent listboxOD color
 			//Color.Silver;//gray 192
 		private bool _hasAddButton=false;
@@ -3510,12 +3510,21 @@ using Helianz.UI;
 			_fontHeader?.Dispose();
 			_fontTitle?.Dispose();
 			_brushTitleBackground=new LinearGradientBrush(new Point(0,0),new Point(0,ScaleI(18)),_colorTitleTop,_colorTitleBottom);
-			_fontCell=new Font(FontFamily.GenericSansSerif,ScaleFontODZoom(8.5f));//this.Font is ignored
-			_fontCellBold=new Font(FontFamily.GenericSansSerif,ScaleFontODZoom(8.5f),FontStyle.Bold);
-			_fontUnderline=new Font(FontFamily.GenericSansSerif,ScaleFontODZoom(8.5f),FontStyle.Underline);
-			_fontUnderlineBold=new Font(FontFamily.GenericSansSerif,ScaleFontODZoom(8.5f),FontStyle.Underline | FontStyle.Bold);
-			_fontHeader=new Font(FontFamily.GenericSansSerif,ScaleFontODZoom(8.5f),FontStyle.Bold);
-			_fontTitle=new Font(FontFamily.GenericSansSerif,ScaleFontODZoom(10),FontStyle.Bold);
+			string fontName="Segoe UI";
+			try {
+				using(Font testFont=new Font("Segoe UI",9f)) {
+					fontName=testFont.FontFamily.Name;
+				}
+			}
+			catch {
+				fontName=FontFamily.GenericSansSerif.Name;
+			}
+			_fontCell=new Font(fontName,ScaleFontODZoom(8.75f));
+			_fontCellBold=new Font(fontName,ScaleFontODZoom(8.75f),FontStyle.Bold);
+			_fontUnderline=new Font(fontName,ScaleFontODZoom(8.75f),FontStyle.Underline);
+			_fontUnderlineBold=new Font(fontName,ScaleFontODZoom(8.75f),FontStyle.Underline | FontStyle.Bold);
+			_fontHeader=new Font(fontName,ScaleFontODZoom(8.75f),FontStyle.Bold);
+			_fontTitle=new Font(fontName,ScaleFontODZoom(10f),FontStyle.Bold);
 			Invalidate();
 			//Always follow this with both ComputeRows and LayoutScrolls
 		}

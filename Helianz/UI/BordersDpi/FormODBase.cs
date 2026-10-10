@@ -62,11 +62,11 @@ namespace Helianz {
 		#endregion Fields - Private
 
 		#region Fields - Private - Drawing, Border, Dpi
-		private static Color _colorBorder=Color.FromArgb(65,94,154);//the same dark blue color as the grid titles
+		private static Color _colorBorder=Color.FromArgb(24,60,120);//#183C78 Deep Brand Navy
 		private static Color _colorBorderText=Color.White; //Brushes.White;//new SolidBrush(Color.FromArgb(255,255,255));
-		private static Color _colorRedX=Color.FromArgb(232,17,35);//181,22,35
-		private static Color _colorButtonHot=Color.FromArgb(104,128,163);//slightly lighter blue/gray
-		private static Color _colorBorderOutline=Color.Black;
+		private static Color _colorRedX=Color.FromArgb(239,68,68);//#EF4444 Modern Red
+		private static Color _colorButtonHot=Color.FromArgb(45,90,160);//#2D5AA0
+		private static Color _colorBorderOutline=Color.FromArgb(15,23,42);//#0F172A Slate 900
 		///<summary>This is the size and location of the Form when mouse down, based in pixels. If multiple screens, it's coordinates of the entire combined desktop.</summary>
 		protected Rectangle _rectangleOnDesktopMouseDown;
 		///<summary>When using UIManager, this is the container for the canvas and all controls. It replaces PanelClient and the client area of the form.</summary>

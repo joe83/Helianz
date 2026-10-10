@@ -778,15 +778,13 @@ Boilerplate for the new WpfControls.UI.ToolBar is over in ToolBar.xaml.cs
 			_brushPushed?.Dispose();
 			_brushPushedError?.Dispose();
 			_brushNotify?.Dispose();
-			_brushTogglePushed=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(255,255,255),Color.FromArgb(191,220,255));
-				//.FromArgb(191,201,229));//too bland
-			_brushTogglePushError=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(255,212,212),Color.FromArgb(255,118,118));
-			_brushMain=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(255,255,255),Color.FromArgb(191, 201, 229));//#bfc9e5
-				//171,181,209));//#ABB5D1 //too dark
-			_brushMainError=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(255,192,192),Color.FromArgb(255,98,98));
-			_brushPushed=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(225,225,225),Color.FromArgb(141,151,179));
-			_brushPushedError=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(225,162,162),Color.FromArgb(225,68,68));			
-			_brushNotify=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(255,231,167),Color.FromArgb(252,178,129));		
+			_brushTogglePushed=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(241,245,249),Color.FromArgb(219,234,254));//#DBEAFE
+			_brushTogglePushError=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(254,242,242),Color.FromArgb(254,202,202));
+			_brushMain=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(255,255,255),Color.FromArgb(241,245,249));//#F1F5F9 Slate
+			_brushMainError=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(254,226,226),Color.FromArgb(252,165,165));
+			_brushPushed=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(241,245,249),Color.FromArgb(226,232,240));
+			_brushPushedError=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(254,202,202),Color.FromArgb(248,113,113));			
+			_brushNotify=new LinearGradientBrush(new Point(0,0),new Point(0,Height),Color.FromArgb(254,240,138),Color.FromArgb(251,191,36));		
 			_lineThickness=1;
 			if(LayoutManager.ScaleMy()>1.3f){
 				_lineThickness=2;
@@ -794,11 +792,10 @@ Boilerplate for the new WpfControls.UI.ToolBar is over in ToolBar.xaml.cs
 			_penDivider?.Dispose();
 			_penOutline?.Dispose();
 			_penTogglePushed?.Dispose();
-			_penDivider=new Pen(Color.FromArgb(180,180,180),_lineThickness);
-			_penOutline=new Pen(Color.SlateGray,_lineThickness);
+			_penDivider=new Pen(Color.FromArgb(226,232,240),_lineThickness);//#E2E8F0
+			_penOutline=new Pen(Color.FromArgb(203,213,225),_lineThickness);//#CBD5E1
 			//_penOutline.Alignment=PenAlignment.Inset;
-			_penTogglePushed=new Pen(Color.FromArgb(50,120,200),_lineThickness);
-				//132,148,220),_lineThickness); //Compared to SlateGray(112,128,144)
+			_penTogglePushed=new Pen(Color.FromArgb(59,130,246),_lineThickness);//#3B82F6
 		}
 
 		///<summary>Draws a small colored LED dot at the right edge of the toolbar indicating Middle Tier connection status.
