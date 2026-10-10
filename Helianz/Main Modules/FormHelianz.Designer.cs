@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 
 namespace Helianz{
 	partial class FormHelianz{
@@ -428,6 +428,7 @@ namespace Helianz{
 		private ControlManage controlManage;
 		private ModuleBar moduleBar;
 		private Helianz.UI.ToolBarOD ToolBarMain;
+		private Helianz.UI.PatientHeroBar _patientHeroBar;
 		private UserControlPhoneSmall phoneSmall;
 		private Panel panelPhoneSmall;
 		private UI.Button butTriage;

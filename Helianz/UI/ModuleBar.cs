@@ -20,18 +20,19 @@ namespace Helianz {
 		#region Fields - Private
 		/// <summary>Required designer variable.</summary>
 		private System.ComponentModel.Container components = null;
-		private Brush _brushBack=SystemBrushes.Control;
-		private SolidBrush _brushHot=new SolidBrush(Color.FromArgb(235,235,235));
-		private SolidBrush _brushPressed=new SolidBrush(Color.FromArgb(210,210,210));
-		private SolidBrush _brushSelected=new SolidBrush(Color.FromArgb(255,255,255));
+		private Brush _brushBack=new SolidBrush(Color.FromArgb(248,250,252));//#F8FAFC
+		private SolidBrush _brushHot=new SolidBrush(Color.FromArgb(241,245,249));//#F1F5F9
+		private SolidBrush _brushPressed=new SolidBrush(Color.FromArgb(226,232,240));//#E2E8F0
+		private SolidBrush _brushSelected=new SolidBrush(Color.FromArgb(219,234,254));//#DBEAFE
+		private SolidBrush _brushAccent=new SolidBrush(Color.FromArgb(37,99,235));//#2563EB Blue 600
 		private int currentHot=-1;
 		///<summary>At 96dpi</summary>
-		//private int _heightButton=39+26;//typical button is 49x65
-		private int _heightButton=39+18;//typical button is 49x57
+		private int _heightButton=39+20;//typical button is 49x59
 		///<summary></summary>
 		private List<ModuleBarButton> _listButtons;
-		private Pen _penOutline=new Pen(Color.FromArgb(28,81,128));
-		private int _radiusCorner=4;
+		private Pen _penOutline=new Pen(Color.FromArgb(203,213,225),1f);//#CBD5E1
+		private Pen _penOutlineSelected=new Pen(Color.FromArgb(147,197,253),1f);//#93C5FD
+		private int _radiusCorner=6;
 		///<summary>Property backer</summary>
 		private int _selectedIndex=-1;
 		///<summary>Used when click event is cancelled.</summary>
@@ -222,13 +223,16 @@ namespace Helianz {
 		protected override void OnPaint(PaintEventArgs pe) {
 			Graphics g=pe.Graphics;
 			g.SmoothingMode=SmoothingMode.HighQuality;
-			g.Clear(ColorOD.Control);
+			g.Clear(Color.FromArgb(248,250,252));//#F8FAFC
 			try {
 				ComputeButtonSizes();
 				int idxHot=-1;
-				g.DrawLine(Pens.Gray,Width-1,0,Width-1,Height-1);
+				//Right sidebar border line
+				using(Pen penRight=new Pen(Color.FromArgb(226,232,240),1f)) {
+					g.DrawLine(penRight,Width-1,0,Width-1,Height-1);
+				}
+				Point mouseLoc=PointToClient(MousePosition);
 				for(int i=0;i<_listButtons.Count;i++) {
-					Point mouseLoc=PointToClient(MousePosition);
 					if(_listButtons[i].Bounds.Contains(mouseLoc)){
 						idxHot=i;
 					}
@@ -237,101 +241,62 @@ namespace Helianz {
 					bool isSelected=(i==_selectedIndex);
 					DrawButton(_listButtons[i],isHot,isPressed,isSelected,g);
 				}
-				for(int i=0;i<_listButtons.Count;i++) {
-					//draw line at the bottom of each button, but skip certain ones
-					if(_selectedIndex==i || _selectedIndex==i+1){
-						continue;
-					}
-					if(idxHot==i || idxHot==i+1){
-						continue;
-					}
-					g.DrawLine(Pens.DarkGray,0,_listButtons[i].Bounds.Bottom,Width,_listButtons[i].Bounds.Bottom);
-				}
 			}
 			catch(Exception ex) {
-				//We had one customer who was receiving overflow exceptions because the ClientRetangle provided by the system was invalid,
-				//due to a graphics device hardware state change when loading the Dexis client application via our Dexis bridge.
-				//If we receive an invalid ClientRectangle, then we will simply not draw the button for a frame or two until the system has initialized.
-				//A couple of frames later the system should return to normal operation and we will be able to draw the button again.
 				ex.DoNothing();
 			}
-			// Calling the base class OnPaint
-			//base.OnPaint(pe);
 		}
 
-		/// <summary>Draws one button. isHot: Is the mouse currently hovering over this button. isPressed: Is the left mouse button currently down on this button. isSelected: Is this the currently selected button</summary>
+		/// <summary>Draws one button with modern pill shape, active accent, and crisp typography.</summary>
 		private void DrawButton(ModuleBarButton button,bool isHot,bool isPressed,bool isSelected,Graphics g){
 			if(!button.Visible) {
-				g.FillRectangle(_brushBack,button.Bounds.X,button.Bounds.Y
-					,button.Bounds.Width+1,button.Bounds.Height+1);
 				return;
 			}
-			if(isPressed) {
-				//g.FillRectangle(_brushPressed,button.Bounds.X,button.Bounds.Y,button.Bounds.Width+1,button.Bounds.Height+1);
-				g.FillRectangle(_brushSelected,button.Bounds.X,button.Bounds.Y,button.Bounds.Width+1,button.Bounds.Height+1);
+			Rectangle btnRect=new Rectangle(button.Bounds.X+2,button.Bounds.Y+1,button.Bounds.Width-4,button.Bounds.Height-2);
+			float radius=LayoutManager.ScaleF(5);
+
+			if(isSelected) {
+				using(GraphicsPath path=GraphicsHelper.GetRoundedPath(btnRect,radius)) {
+					g.FillPath(_brushSelected,path);
+					g.DrawPath(_penOutlineSelected,path);
+				}
+				//Left accent indicator bar
+				Rectangle accentRect=new Rectangle(btnRect.X,btnRect.Y+3,3,btnRect.Height-6);
+				using(GraphicsPath accentPath=GraphicsHelper.GetRoundedPath(accentRect,2)) {
+					g.FillPath(_brushAccent,accentPath);
+				}
 			}
-			else if(isSelected) {
-				g.FillRectangle(_brushSelected,button.Bounds.X,button.Bounds.Y,button.Bounds.Width+1,button.Bounds.Height+1);
-				g.FillRectangle(button.BrushHot,button.Bounds.X,button.Bounds.Y+button.Bounds.Height-10,button.Bounds.Width+1,10);
+			else if(isPressed) {
+				using(GraphicsPath path=GraphicsHelper.GetRoundedPath(btnRect,radius)) {
+					g.FillPath(_brushPressed,path);
+				}
 			}
 			else if(isHot) {
-				g.FillRectangle(_brushHot,button.Bounds.X,button.Bounds.Y,button.Bounds.Width+1,button.Bounds.Height+1);
-				//g.FillRectangle(myButton.BrushHot,myButton.Bounds.X,myButton.Bounds.Y+myButton.Bounds.Height-10,myButton.Bounds.Width+1,10);
+				using(GraphicsPath path=GraphicsHelper.GetRoundedPath(btnRect,radius)) {
+					g.FillPath(_brushHot,path);
+					g.DrawPath(_penOutline,path);
+				}
 			}
-			else {
-				g.FillRectangle(_brushBack,button.Bounds.X,button.Bounds.Y,button.Bounds.Width+1,button.Bounds.Height+1);
-			}
-			//if(button==_listButtons[0]){
-				//don't draw line above top button
-			//}
-			//else{
-			//	g.DrawLine(Pens.DarkGray,3,button.Bounds.Top,Width-5,button.Bounds.Top);
-			//}
-			//if(button==_listButtons[_listButtons.Count-1]){
-			//	g.DrawLine(Pens.DarkGray,3,button.Bounds.Bottom+1,Width-5,button.Bounds.Bottom+1);
-			//}
-			//outline
-			if(isPressed || isSelected || isHot) {
-				//block out the corners so they won't show.  This can be improved later.
-				g.FillPolygon(_brushBack,new Point[] {
-				new Point(button.Bounds.X,button.Bounds.Y),
-				new Point(button.Bounds.X+3,button.Bounds.Y),
-				new Point(button.Bounds.X,button.Bounds.Y+3)});
-				g.FillPolygon(_brushBack,new Point[] {//it's one pixel to the right because of the way rect drawn.
-				new Point(button.Bounds.X+button.Bounds.Width-2,button.Bounds.Y),
-				new Point(button.Bounds.X+button.Bounds.Width+1,button.Bounds.Y),
-				new Point(button.Bounds.X+button.Bounds.Width+1,button.Bounds.Y+3)});
-				g.FillPolygon(_brushBack,new Point[] {//it's one pixel down and right.
-				new Point(button.Bounds.X+button.Bounds.Width+1,button.Bounds.Y+button.Bounds.Height-3),
-				new Point(button.Bounds.X+button.Bounds.Width+1,button.Bounds.Y+button.Bounds.Height+1),
-				new Point(button.Bounds.X+button.Bounds.Width-3,button.Bounds.Y+button.Bounds.Height+1)});
-				g.FillPolygon(_brushBack,new Point[] {//it's one pixel down
-				new Point(button.Bounds.X,button.Bounds.Y+button.Bounds.Height-3),
-				new Point(button.Bounds.X+3,button.Bounds.Y+button.Bounds.Height+1),
-				new Point(button.Bounds.X,button.Bounds.Y+button.Bounds.Height+1)});
-				//then draw outline
-				GraphicsHelper.DrawRoundedRectangle(g,_penOutline,button.Bounds,_radiusCorner);
-			}
-			//Image
-			Rectangle imgRect=new Rectangle((Width-LayoutManager.Scale(32))/2,button.Bounds.Y+4,LayoutManager.Scale(32),LayoutManager.Scale(32));
-			if(isPressed || isSelected) {
+
+			//Icon
+			Rectangle imgRect=new Rectangle((Width-LayoutManager.Scale(28))/2,button.Bounds.Y+4,LayoutManager.Scale(28),LayoutManager.Scale(28));
+			if(isSelected) {
 				if(button.Icon2==EnumIcons.None){
 					IconLibrary.Draw(g,button.Icon,imgRect,Color.White,Color.White);
 				}
 				else{
-					IconLibrary.Draw(g,button.Icon2,imgRect,Color.White,Color.White);//the chart module has two images
+					IconLibrary.Draw(g,button.Icon2,imgRect,Color.White,Color.White);
 				}
 			}
 			else{
 				IconLibrary.Draw(g,button.Icon,imgRect,ColorOD.Control,ColorOD.Control);
 			}
-			//Bitmap bitmap=IconLibrary.GetBitmap(g,button.Icon,imgRect.Size);
-			//g.DrawImage(bitmap,imgRect);
-			//bitmap.Dispose();
+
 			//Text
-			using Font font=new Font("Arial",LayoutManager.ScaleFontODZoom(8));
-			Rectangle textRect = new Rectangle(button.Bounds.X-1,imgRect.Bottom,button.Bounds.Width+2,button.Bounds.Bottom-imgRect.Bottom);
-			g.DrawString(button.Caption,font,Brushes.Black,textRect,_stringFormat);
+			using Font font=new Font("Segoe UI",LayoutManager.ScaleFontODZoom(8.5f),isSelected?FontStyle.Bold:FontStyle.Regular);
+			Brush textBrush=isSelected?Brushes.Black:Brushes.DimGray;
+			Rectangle textRect = new Rectangle(button.Bounds.X,imgRect.Bottom-1,button.Bounds.Width,button.Bounds.Bottom-imgRect.Bottom);
+			g.DrawString(button.Caption,font,textBrush,textRect,_stringFormat);
 		}
 
 		//private void DrawImageVector(ModuleBarButton button,Direct2d d){

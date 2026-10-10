@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Drawing.Text;
 using System.Windows.Forms;
 using CodeBase;
 using HelianzBusiness;
@@ -798,30 +799,123 @@ Boilerplate for the new WpfControls.UI.ToolBar is over in ToolBar.xaml.cs
 			_penTogglePushed=new Pen(Color.FromArgb(59,130,246),_lineThickness);//#3B82F6
 		}
 
-		///<summary>Draws a small colored LED dot at the right edge of the toolbar indicating Middle Tier connection status.
-		///Green = connected, blinking yellow/orange = reconnecting (only shown for ClientMT role).</summary>
+		///<summary>Draws modern SaaS status badges (Clinic, User, and Middle Tier live LED indicator) at the right edge of the toolbar.</summary>
 		private void DrawConnectionStatus(Graphics g) {
-			if(!ShowConnectionStatus || RemotingClient.MiddleTierRole!=MiddleTierRole.ClientMT) {
+			if(!ShowConnectionStatus) {
 				_rectConnectionDot=Rectangle.Empty;
 				return;
 			}
-			int dotSize=LayoutManager.Scale(10);
-			int margin=LayoutManager.Scale(8);
-			int x=Width-dotSize-margin;
-			int y=(Height-dotSize)/2;
-			_rectConnectionDot=new Rectangle(x,y,dotSize,dotSize);
-			Color color;
-			if(RemotingClient.HasMiddleTierConnectionFailed) {
-				//Blink between yellow and dark orange every second to indicate reconnecting.
-				color=(DateTime.Now.Second % 2==0) ? Color.Gold : Color.DarkOrange;
+			g.SmoothingMode=SmoothingMode.AntiAlias;
+			g.TextRenderingHint=TextRenderingHint.ClearTypeGridFit;
+
+			int curRight=Width-LayoutManager.Scale(8);
+			int badgeHeight=LayoutManager.Scale(20);
+			int badgeY=(Height-badgeHeight)/2;
+
+			// 1. Middle Tier Connection Status Pill
+			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT) {
+				bool isFailed=RemotingClient.HasMiddleTierConnectionFailed;
+				string statusText=isFailed ? "MT Reconnecting" : "MT Online";
+				Color dotColor=isFailed ? ((DateTime.Now.Second % 2==0) ? Color.Gold : Color.DarkOrange) : Color.FromArgb(34,197,94);//#22C55E
+				Color bgPill=isFailed ? Color.FromArgb(254,242,242) : Color.FromArgb(240,253,244);
+				Color borderPill=isFailed ? Color.FromArgb(254,202,202) : Color.FromArgb(187,247,208);
+				Color textCol=isFailed ? Color.FromArgb(185,28,28) : Color.FromArgb(21,128,61);
+
+				using(Font fontStatus=new Font("Segoe UI",7.75f,FontStyle.Bold)) {
+					SizeF sizeText=g.MeasureString(statusText,fontStatus);
+					int dotSize=LayoutManager.Scale(7);
+					int pillWidth=(int)sizeText.Width+dotSize+LayoutManager.Scale(16);
+					int pillX=curRight-pillWidth;
+					Rectangle rectPill=new Rectangle(pillX,badgeY,pillWidth,badgeHeight);
+					_rectConnectionDot=rectPill;
+
+					using(GraphicsPath path=GetPillPath(rectPill,LayoutManager.Scale(4)))
+					using(SolidBrush brushBg=new SolidBrush(bgPill))
+					using(Pen penBorder=new Pen(borderPill,1)) {
+						g.FillPath(brushBg,path);
+						g.DrawPath(penBorder,path);
+					}
+
+					// Draw LED dot
+					Rectangle rectDot=new Rectangle(pillX+LayoutManager.Scale(6),badgeY+(badgeHeight-dotSize)/2,dotSize,dotSize);
+					using(SolidBrush brushDot=new SolidBrush(dotColor)) {
+						g.FillEllipse(brushDot,rectDot);
+					}
+
+					// Draw text
+					using(SolidBrush brushText=new SolidBrush(textCol)) {
+						g.DrawString(statusText,fontStatus,brushText,rectDot.Right+LayoutManager.Scale(4),badgeY+LayoutManager.Scale(2));
+					}
+
+					curRight=pillX-LayoutManager.Scale(6);
+				}
 			}
 			else {
-				color=Color.LimeGreen;
+				_rectConnectionDot=Rectangle.Empty;
 			}
-			using(SolidBrush brush=new SolidBrush(color)) {
-				g.SmoothingMode=SmoothingMode.AntiAlias;
-				g.FillEllipse(brush,_rectConnectionDot);
+
+			// 2. User Badge
+			if(Security.CurUser!=null && !string.IsNullOrWhiteSpace(Security.CurUser.UserName)) {
+				string userText="👤 "+Security.CurUser.UserName;
+				using(Font fontUser=new Font("Segoe UI",7.75f,FontStyle.Regular)) {
+					SizeF sizeUser=g.MeasureString(userText,fontUser);
+					int pillWidth=(int)sizeUser.Width+LayoutManager.Scale(12);
+					int pillX=curRight-pillWidth;
+					Rectangle rectPill=new Rectangle(pillX,badgeY,pillWidth,badgeHeight);
+
+					using(GraphicsPath path=GetPillPath(rectPill,LayoutManager.Scale(4)))
+					using(SolidBrush brushBg=new SolidBrush(Color.FromArgb(241,245,249)))
+					using(Pen penBorder=new Pen(Color.FromArgb(226,232,240),1))
+					using(SolidBrush brushText=new SolidBrush(Color.FromArgb(51,65,85))) {
+						g.FillPath(brushBg,path);
+						g.DrawPath(penBorder,path);
+						StringFormat sf=new StringFormat() { Alignment=StringAlignment.Center, LineAlignment=StringAlignment.Center };
+						g.DrawString(userText,fontUser,brushText,rectPill,sf);
+					}
+
+					curRight=pillX-LayoutManager.Scale(6);
+				}
 			}
+
+			// 3. Clinic Badge
+			if(PrefC.HasClinicsEnabled) {
+				string clinicDesc=Clinics.GetDesc(Clinics.ClinicNum);
+				if(string.IsNullOrWhiteSpace(clinicDesc) || clinicDesc=="Unassigned") {
+					clinicDesc=PrefC.GetString(PrefName.PracticeTitle);
+				}
+				if(!string.IsNullOrWhiteSpace(clinicDesc)) {
+					string clinicText="🏥 "+clinicDesc;
+					using(Font fontClinic=new Font("Segoe UI",7.75f,FontStyle.Regular)) {
+						SizeF sizeClinic=g.MeasureString(clinicText,fontClinic);
+						int pillWidth=(int)sizeClinic.Width+LayoutManager.Scale(12);
+						int pillX=curRight-pillWidth;
+						Rectangle rectPill=new Rectangle(pillX,badgeY,pillWidth,badgeHeight);
+
+						using(GraphicsPath path=GetPillPath(rectPill,LayoutManager.Scale(4)))
+						using(SolidBrush brushBg=new SolidBrush(Color.FromArgb(239,246,255)))
+						using(Pen penBorder=new Pen(Color.FromArgb(191,219,254),1))
+						using(SolidBrush brushText=new SolidBrush(Color.FromArgb(30,64,175))) {
+							g.FillPath(brushBg,path);
+							g.DrawPath(penBorder,path);
+							StringFormat sf=new StringFormat() { Alignment=StringAlignment.Center, LineAlignment=StringAlignment.Center };
+							g.DrawString(clinicText,fontClinic,brushText,rectPill,sf);
+						}
+					}
+				}
+			}
+		}
+
+		private static GraphicsPath GetPillPath(Rectangle rect,int radius) {
+			GraphicsPath path=new GraphicsPath();
+			int diameter=radius*2;
+			if(diameter>rect.Width) diameter=rect.Width;
+			if(diameter>rect.Height) diameter=rect.Height;
+			path.AddArc(rect.X,rect.Y,diameter,diameter,180,90);
+			path.AddArc(rect.Right-diameter,rect.Y,diameter,diameter,270,90);
+			path.AddArc(rect.Right-diameter,rect.Bottom-diameter,diameter,diameter,0,90);
+			path.AddArc(rect.X,rect.Bottom-diameter,diameter,diameter,90,90);
+			path.CloseFigure();
+			return path;
 		}
 		#endregion Methods - Private
 

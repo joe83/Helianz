@@ -10484,6 +10484,9 @@
     <Compile Include="UI\ToolBarOD.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="UI\PatientHeroBar.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="UI\ODToolBarButton.cs" />
     <Compile Include="UI\ODToolBarButtonCollection.cs" />
     <Compile Include="UI\FormPrintPreview.cs">
