@@ -201,13 +201,6 @@ namespace Helianz{
 			ToolBarMain.ButtonClick+=new ODToolBarButtonClickEventHandler(toolBarMain_ButtonClick);
 			ToolBarMain.ShowConnectionStatus=true;
 			LayoutManager.Add(ToolBarMain,this);
-			//patient hero bar
-			_patientHeroBar=new PatientHeroBar();
-			_patientHeroBar.Name="_patientHeroBar";
-			_patientHeroBar.Location=new Point(51,25);
-			_patientHeroBar.Size=new Size(931,46);
-			_patientHeroBar.SelectPatientClicked+=new EventHandler((s,e)=>toolButPatient_Click());
-			LayoutManager.Add(_patientHeroBar,this);
 			//module bar
 			moduleBar=new ModuleBar();
 			moduleBar.Location=new Point(0,0);
@@ -2320,10 +2313,7 @@ namespace Helianz{
 			LayoutManager.MoveLocation(lightSignalGrid1,new Point(0,LayoutManager.Scale(489)));
 			LayoutManager.MoveWidth(lightSignalGrid1,moduleBar.Width-1);
 			//LayoutManager.SynchRecursive(userControlDashboard);
-			if(_patientHeroBar!=null) {
-				LayoutManager.Move(_patientHeroBar,new Rectangle(moduleBar.Width,ToolBarMain.Bottom,ClientSize.Width-moduleBar.Width,LayoutManager.Scale(46)));
-			}
-			Point pointPosition=new Point(moduleBar.Width,_patientHeroBar!=null ? _patientHeroBar.Bottom : ToolBarMain.Bottom);
+			Point pointPosition=new Point(moduleBar.Width,ToolBarMain.Bottom);
 			int width=ClientSize.Width-pointPosition.X;
 			int height=ClientSize.Height-pointPosition.Y;
 			if(userControlTasks1.Visible) {
@@ -2351,7 +2341,7 @@ namespace Helianz{
 						LayoutManager.MoveWidth(userControlTasks1,width);
 					}
 					LayoutManager.MoveHeight(userControlTasks1,ClientSize.Height-userControlTasks1.Top);
-					height=ClientSize.Height-panelSplitter.Height-userControlTasks1.Height-(_patientHeroBar!=null ? _patientHeroBar.Bottom : ToolBarMain.Height)-menuMain.Height;
+					height=ClientSize.Height-panelSplitter.Height-userControlTasks1.Height-ToolBarMain.Height-menuMain.Height;
 				}
 				else {//docked Right
 					panelPhoneSmall.Visible=false;
@@ -2481,7 +2471,6 @@ namespace Helianz{
 				patient=new Patient();
 			}
 			Text=PatientL.GetMainTitle(patient, Clinics.ClinicNum);
-			_patientHeroBar?.SetPatient(patient);
 			bool patChanged=PatientL.AddPatsToMenu(menuPatient,new EventHandler(menuPatient_Click),patient);
 			if(patChanged){
 				ApiEvents.FireUiEventAsynch(EnumApiUiEventType.PatientSelected,patient);

@@ -856,7 +856,7 @@ Boilerplate for the new WpfControls.UI.ToolBar is over in ToolBar.xaml.cs
 
 			// 2. User Badge
 			if(Security.CurUser!=null && !string.IsNullOrWhiteSpace(Security.CurUser.UserName)) {
-				string userText="👤 "+Security.CurUser.UserName;
+				string userText="User: "+Security.CurUser.UserName;
 				using(Font fontUser=new Font("Segoe UI",7.75f,FontStyle.Regular)) {
 					SizeF sizeUser=g.MeasureString(userText,fontUser);
 					int pillWidth=(int)sizeUser.Width+LayoutManager.Scale(12);
@@ -884,7 +884,7 @@ Boilerplate for the new WpfControls.UI.ToolBar is over in ToolBar.xaml.cs
 					clinicDesc=PrefC.GetString(PrefName.PracticeTitle);
 				}
 				if(!string.IsNullOrWhiteSpace(clinicDesc)) {
-					string clinicText="🏥 "+clinicDesc;
+					string clinicText="Clinic: "+clinicDesc;
 					using(Font fontClinic=new Font("Segoe UI",7.75f,FontStyle.Regular)) {
 						SizeF sizeClinic=g.MeasureString(clinicText,fontClinic);
 						int pillWidth=(int)sizeClinic.Width+LayoutManager.Scale(12);
