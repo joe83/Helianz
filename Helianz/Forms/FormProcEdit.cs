@@ -102,7 +102,10 @@ namespace Helianz {
 			InitializeComponent();
 			InitializeLayoutManager();
 			Lan.F(this);
-			if(!PrefC.GetBool(PrefName.ShowFeatureMedicalInsurance)) {
+			bool showMedicalTab=PrefC.GetBool(PrefName.ShowFeatureMedicalInsurance)
+				|| PrefC.GetString(PrefName.LanguageAndRegion)=="id-ID"
+				|| SatuSehatConfigs.HasAnyEnabled();
+			if(!showMedicalTab) {
 				tabControl.TabPages.Remove(tabPageMedical);
 				//groupMedical.Visible=false;
 			}
@@ -576,7 +579,9 @@ namespace Helianz {
 			textDiscount.Text=_procedure.Discount.ToString("f");
 			//medical
 			textMedicalCode.Text=_procedure.MedicalCode;
-			if(_procedure.IcdVersion==9) {
+			if(_procedure.IcdVersion==9
+				&& (!string.IsNullOrEmpty(_procedure.DiagnosticCode) || PrefC.GetByte(PrefName.DxIcdVersion)!=10))
+			{
 				checkIcdVersion.Checked=false;
 			}
 			else {//ICD-10
@@ -1495,6 +1500,7 @@ namespace Helianz {
 			}
 			_procedure.CodeNum=formProcCodes.CodeNumSelected;
 			_procedure.ProcFee=Procedures.GetProcFee(_patient,_listPatPlans,_listInsSubs,_listInsPlans,_procedure);
+			_procedure.Share=0;
 			switch(procedureCode.TreatArea){ 
 				case TreatmentArea.Quad:
 					_procedure.Surf="UR";

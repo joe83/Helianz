@@ -4,25 +4,30 @@ using System.Data;
 using System.Reflection;
 
 namespace HelianzBusiness {
-	///<summary>Data access layer for satusehatstatus table.</summary>
+	///<summary>Data access layer for satusehatstatus table. Supports multi-branch ClinicNum routing.</summary>
 	public class SatuSehatStatuses {
 		///<summary>Maximum number of retry attempts before a record is permanently skipped.</summary>
 		public const int MAX_RETRY_COUNT=5;
 
 		#region Get Methods
 
-		///<summary>Returns all pending or previously failed records that are eligible for retry, ordered oldest-first.
-		///Records with RetryCount >= MAX_RETRY_COUNT are excluded.</summary>
-		public static List<SatuSehatStatus> GetPendingQueue(int maxBatch=50) {
+		///<summary>Returns pending or previously failed records eligible for retry, ordered by dependency then oldest-first.
+		///When <paramref name="clinicNum"/> is >= 0, returns rows for that clinic plus global Patient rows (ClinicNum=0).</summary>
+		public static List<SatuSehatStatus> GetPendingQueue(int maxBatch=50,long clinicNum=-1) {
 			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT) {
-				return Meth.GetObject<List<SatuSehatStatus>>(MethodBase.GetCurrentMethod(),maxBatch);
+				return Meth.GetObject<List<SatuSehatStatus>>(MethodBase.GetCurrentMethod(),maxBatch,clinicNum);
 			}
+			SatuSehatConfigs.EnsureTables();
+			string clinicFilter=clinicNum>=0
+				? "AND (ClinicNum="+POut.Long(clinicNum)+" OR (ResourceType='Patient' AND ClinicNum=0)) "
+				: "";
 			string command="SELECT * FROM satusehatstatus "
 				+"WHERE SyncStatus IN ('"+POut.String(SatuSehatSyncStatus.Pending.ToString())+"','"+POut.String(SatuSehatSyncStatus.Failed.ToString())+"') "
 				+"AND RetryCount < "+POut.Int(MAX_RETRY_COUNT)+" "
-			//Patient rows must come before their dependent resources (Encounter, Procedure, etc.) so the IHS ID
-			//is resolved before dependents are processed in the same batch.
-			+"ORDER BY CASE ResourceType WHEN 'Patient' THEN 0 WHEN 'Encounter' THEN 1 WHEN 'Condition' THEN 2 ELSE 3 END ASC, DateTimeInsert ASC "
+				+clinicFilter
+				//Patient rows must come before dependent resources (Encounter, Condition, Procedure, Observation)
+				//so IHS IDs are resolved before dependents are processed in the same batch.
+				+"ORDER BY CASE ResourceType WHEN 'Patient' THEN 0 WHEN 'Encounter' THEN 1 WHEN 'Condition' THEN 2 ELSE 3 END ASC, DateTimeInsert ASC "
 				+"LIMIT "+POut.Int(maxBatch);
 			return Crud.SatuSehatStatusCrud.SelectMany(command);
 		}
@@ -32,6 +37,7 @@ namespace HelianzBusiness {
 			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT) {
 				return Meth.GetObject<List<SatuSehatStatus>>(MethodBase.GetCurrentMethod(),patNum);
 			}
+			SatuSehatConfigs.EnsureTables();
 			string command="SELECT * FROM satusehatstatus "
 				+"WHERE PatNum="+POut.Long(patNum)+" "
 				+"ORDER BY DateTimeInsert DESC";
@@ -43,6 +49,7 @@ namespace HelianzBusiness {
 			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT) {
 				return Meth.GetObject<SatuSehatStatus>(MethodBase.GetCurrentMethod(),patNum,resourceType,localResourceId);
 			}
+			SatuSehatConfigs.EnsureTables();
 			string command="SELECT * FROM satusehatstatus "
 				+"WHERE PatNum="+POut.Long(patNum)+" "
 				+"AND ResourceType='"+POut.String(resourceType.ToString())+"' "
@@ -51,23 +58,28 @@ namespace HelianzBusiness {
 			return Crud.SatuSehatStatusCrud.SelectOne(command);
 		}
 
-		///<summary>Returns all status rows with a paged result for the status grid.</summary>
-		public static List<SatuSehatStatus> GetPage(int pageIndex,int pageSize=100) {
+		///<summary>Returns paged status rows for the status grid. Pass clinicNum=-1 for all clinics.</summary>
+		public static List<SatuSehatStatus> GetPage(int pageIndex,int pageSize=100,long clinicNum=-1) {
 			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT) {
-				return Meth.GetObject<List<SatuSehatStatus>>(MethodBase.GetCurrentMethod(),pageIndex,pageSize);
+				return Meth.GetObject<List<SatuSehatStatus>>(MethodBase.GetCurrentMethod(),pageIndex,pageSize,clinicNum);
 			}
+			SatuSehatConfigs.EnsureTables();
+			string where=clinicNum>=0 ? "WHERE ClinicNum="+POut.Long(clinicNum)+" " : "";
 			string command="SELECT * FROM satusehatstatus "
+				+where
 				+"ORDER BY DateTimeInsert DESC "
 				+"LIMIT "+POut.Int(pageSize)+" OFFSET "+POut.Int(pageIndex*pageSize);
 			return Crud.SatuSehatStatusCrud.SelectMany(command);
 		}
 
-		///<summary>Returns a count per SyncStatus for display in the stats bar.</summary>
-		public static SatuSehatSyncStats GetSyncStats() {
+		///<summary>Returns a count per SyncStatus for display in the stats bar. Pass clinicNum=-1 for all clinics.</summary>
+		public static SatuSehatSyncStats GetSyncStats(long clinicNum=-1) {
 			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT) {
-				return Meth.GetObject<SatuSehatSyncStats>(MethodBase.GetCurrentMethod());
+				return Meth.GetObject<SatuSehatSyncStats>(MethodBase.GetCurrentMethod(),clinicNum);
 			}
-			string command="SELECT SyncStatus,COUNT(*) cnt FROM satusehatstatus GROUP BY SyncStatus";
+			SatuSehatConfigs.EnsureTables();
+			string where=clinicNum>=0 ? "WHERE ClinicNum="+POut.Long(clinicNum)+" " : "";
+			string command="SELECT SyncStatus,COUNT(*) cnt FROM satusehatstatus "+where+"GROUP BY SyncStatus";
 			DataTable table=Db.GetTable(command);
 			SatuSehatSyncStats stats=new SatuSehatSyncStats();
 			foreach(DataRow row in table.Rows) {
@@ -91,6 +103,7 @@ namespace HelianzBusiness {
 				satuSehatStatus.SatuSehatStatusNum=Meth.GetLong(MethodBase.GetCurrentMethod(),satuSehatStatus);
 				return satuSehatStatus.SatuSehatStatusNum;
 			}
+			SatuSehatConfigs.EnsureTables();
 			satuSehatStatus.DateTimeInsert=DateTime.Now;
 			return Crud.SatuSehatStatusCrud.Insert(satuSehatStatus);
 		}
@@ -108,16 +121,19 @@ namespace HelianzBusiness {
 			Crud.SatuSehatStatusCrud.Update(satuSehatStatus,satuSehatStatusOld);
 		}
 
-		///<summary>Enqueues a resource for sync. If a row already exists for this resource it is reset to Pending;
-		///otherwise a new row is inserted. Call this from trigger points (appointment complete, procedure complete, etc.).</summary>
-		public static void Enqueue(long patNum,SatuSehatResourceType resourceType,long localResourceId) {
+		///<summary>Enqueues a resource for sync. If a row already exists it is reset to Pending; otherwise a new row is inserted.
+		///Patient rows always use ClinicNum=0 because IHS Patient IDs are national/global across branches.</summary>
+		public static void Enqueue(long patNum,SatuSehatResourceType resourceType,long localResourceId,long clinicNum=0) {
 			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT) {
-				Meth.GetVoid(MethodBase.GetCurrentMethod(),patNum,resourceType,localResourceId);
+				Meth.GetVoid(MethodBase.GetCurrentMethod(),patNum,resourceType,localResourceId,clinicNum);
 				return;
 			}
+			SatuSehatConfigs.EnsureTables();
+			long effectiveClinicNum=resourceType==SatuSehatResourceType.Patient ? 0 : clinicNum;
 			SatuSehatStatus existing=GetForResource(patNum,resourceType,localResourceId);
 			if(existing==null) {
 				SatuSehatStatus satuSehatStatus=new SatuSehatStatus();
+				satuSehatStatus.ClinicNum=effectiveClinicNum;
 				satuSehatStatus.PatNum=patNum;
 				satuSehatStatus.ResourceType=resourceType;
 				satuSehatStatus.LocalResourceId=localResourceId;
@@ -127,6 +143,9 @@ namespace HelianzBusiness {
 			}
 			else {
 				SatuSehatStatus old=existing.Copy();
+				if(effectiveClinicNum>0) {
+					existing.ClinicNum=effectiveClinicNum;
+				}
 				existing.SyncStatus=SatuSehatSyncStatus.Pending;
 				existing.RetryCount=0;
 				existing.ErrorMessage="";
@@ -156,7 +175,6 @@ namespace HelianzBusiness {
 				Meth.GetVoid(MethodBase.GetCurrentMethod(),satuSehatStatusNum,errorMessage);
 				return;
 			}
-			//Read current RetryCount first.
 			SatuSehatStatus current=Crud.SatuSehatStatusCrud.SelectOne(satuSehatStatusNum);
 			if(current==null) {
 				return;

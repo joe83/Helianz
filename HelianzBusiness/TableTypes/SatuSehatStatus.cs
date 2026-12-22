@@ -8,6 +8,8 @@ namespace HelianzBusiness {
 		///<summary>Primary Key</summary>
 		[CrudColumn(IsPriKey=true)]
 		public long SatuSehatStatusNum;
+		///<summary>FK to clinic.ClinicNum where this resource originated. 0 for global resources such as Patient.</summary>
+		public long ClinicNum;
 		///<summary>FK to patient.PatNum. The patient this resource belongs to.</summary>
 		public long PatNum;
 		///<summary>Enum:SatuSehatResourceType FHIR resource type being synced.</summary>

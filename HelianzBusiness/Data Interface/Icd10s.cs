@@ -175,17 +175,15 @@ namespace HelianzBusiness{
 			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT) {
 				return Meth.GetObject<List<Icd10>>(MethodBase.GetCurrentMethod(),searchText);
 			}
-			List<string> listSearchTokens=searchText.Split(' ').ToList();
-			string command=@"SELECT * FROM icd10 ";
-			for(int i=0;i<listSearchTokens.Count;i++) {
-				if(i==0){
-					command+="WHERE ";
+			string command="SELECT * FROM icd10 ";
+			if(!string.IsNullOrWhiteSpace(searchText)) {
+				List<string> listSearchTokens=searchText.Split(new char[] { ' ' },StringSplitOptions.RemoveEmptyEntries).ToList();
+				for(int i=0;i<listSearchTokens.Count;i++) {
+					command+=(i==0 ? "WHERE " : "AND ");
+					command+="(Icd10Code LIKE '%"+POut.String(listSearchTokens[i])+"%' OR Description LIKE '%"+POut.String(listSearchTokens[i])+"%') ";
 				}
-				else{
-					command+="AND ";
-				}
-				command+="(Icd10Code LIKE '%"+POut.String(listSearchTokens[i])+"%' OR Description LIKE '%"+POut.String(listSearchTokens[i])+"%') ";
 			}
+			command+="ORDER BY Icd10Code ASC LIMIT 500";
 			return Crud.Icd10Crud.SelectMany(command);
 		}
 

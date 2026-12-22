@@ -38,6 +38,12 @@ namespace HelianzBusiness.WebBridges.SatuSehat {
 			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT) {
 				return Meth.GetInt(MethodBase.GetCurrentMethod());
 			}
+			//Assign demo visits/procedures to the first enabled clinic branch (e.g. BYL in dev), or 0 if none enabled yet.
+			long demoClinicNum=0;
+			List<SatuSehatConfig> listEnabled=SatuSehatConfigs.GetAllEnabledInternal();
+			if(listEnabled.Count>0) {
+				demoClinicNum=listEnabled[0].ClinicNum;
+			}
 			long codeNum=GetOrCreateDemoProcedureCode();
 			//Ensure the first sandbox practitioner exists as a Helianz provider and get their ProvNum.
 			long demoProv1Num=GetOrCreateDemoPractitioner(_demoPractitioners[0]);
@@ -64,6 +70,7 @@ namespace HelianzBusiness.WebBridges.SatuSehat {
 				pat.WirelessPhone=demo.Phone;
 				pat.PatStatus=PatientStatus.Patient;
 				pat.PriProv=demoProv1Num;
+				pat.ClinicNum=demoClinicNum;
 				long patNum=Crud.PatientCrud.Insert(pat);
 				//Set Guarantor = PatNum (required by the app).
 				Db.NonQ("UPDATE patient SET Guarantor="+POut.Long(patNum)+" WHERE PatNum="+POut.Long(patNum));
@@ -74,6 +81,7 @@ namespace HelianzBusiness.WebBridges.SatuSehat {
 				apt.AptDateTime=DateTime.Today.AddDays(-30).Date.AddHours(9);//09:00 local
 				apt.Pattern="/XXX/";//15-minute slot
 				apt.ProvNum=demoProv1Num;
+				apt.ClinicNum=demoClinicNum;
 				apt.Note="Demo appointment – SatuSehat integration test";
 				apt.DateTStamp=DateTime.Now;
 				long aptNum=Crud.AppointmentCrud.Insert(apt);
@@ -87,14 +95,15 @@ namespace HelianzBusiness.WebBridges.SatuSehat {
 				proc.DiagnosticCode="K02.9";//Dental caries, unspecified (ICD-10)
 				proc.ProcFee=150000;//IDR 150,000
 				proc.ProvNum=demoProv1Num;
+				proc.ClinicNum=demoClinicNum;
 				proc.DateEntryC=DateTime.Today;
 				long procNum=Crud.ProcedureCrud.Insert(proc);
 				//------ Enqueue in SatuSehat sync queue ------
-				//Order matters: Patient(0) → Encounter(1) → Condition(2) → Procedure(3)
-				SatuSehatStatuses.Enqueue(patNum,SatuSehatResourceType.Patient,   patNum);
-				SatuSehatStatuses.Enqueue(patNum,SatuSehatResourceType.Encounter, aptNum);
-				SatuSehatStatuses.Enqueue(patNum,SatuSehatResourceType.Condition, procNum);
-				SatuSehatStatuses.Enqueue(patNum,SatuSehatResourceType.Procedure, procNum);
+				//Order matters: Patient(0, global) → Encounter(1) → Condition(2) → Procedure(3)
+				SatuSehatStatuses.Enqueue(patNum,SatuSehatResourceType.Patient,   patNum,0);
+				SatuSehatStatuses.Enqueue(patNum,SatuSehatResourceType.Encounter, aptNum,demoClinicNum);
+				SatuSehatStatuses.Enqueue(patNum,SatuSehatResourceType.Condition, procNum,demoClinicNum);
+				SatuSehatStatuses.Enqueue(patNum,SatuSehatResourceType.Procedure, procNum,demoClinicNum);
 				patientsCreated++;
 			}
 			return patientsCreated;

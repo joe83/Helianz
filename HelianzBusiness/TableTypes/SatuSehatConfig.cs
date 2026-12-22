@@ -7,9 +7,11 @@ namespace HelianzBusiness {
 		///<summary>Primary Key</summary>
 		[CrudColumn(IsPriKey=true)]
 		public long SatuSehatConfigNum;
+		///<summary>FK to clinic.ClinicNum. 0 indicates practice-wide/HQ config. Each clinic branch with its own Kode Fasyankes must have its own row.</summary>
+		public long ClinicNum;
 		///<summary>OAuth2 Client ID from the SatuSehat/Kemkes developer platform.</summary>
 		public string ClientId;
-		///<summary>OAuth2 Client Secret. Should be encrypted at rest using SecurityHash.</summary>
+		///<summary>OAuth2 Client Secret. Encrypted at rest using CDT.Class1 with "enc:" prefix. Masked over Middle-Tier.</summary>
 		public string ClientSecret;
 		///<summary>Organization IHS ID registered in SatuSehat for this clinic.</summary>
 		public string OrganizationId;

@@ -3505,6 +3505,9 @@ namespace HelianzBusiness{
 				AlertItems.DeleteFor(AlertType.CallbackRequested,new List<long> { appointment.AptNum });
 			}
 			Signalods.SetInvalidAppt(appointment);
+			if(apptStatusNew==ApptStatus.Complete) {
+				WebBridges.SatuSehat.SatuSehatSync.TryEnqueueAppointment(appointment);
+			}
 			if(apptStatusNew!=ApptStatus.Scheduled) {
 				//ApptComms.DeleteForAppt(aptNum);//Delete the automated reminder if it was unscheduled.
 			}
@@ -3532,6 +3535,7 @@ namespace HelianzBusiness{
 			Db.NonQ(command);
 			AlertItems.DeleteFor(AlertType.CallbackRequested,new List<long> { appointment.AptNum });
 			Signalods.SetInvalidAppt(appointment);
+			WebBridges.SatuSehat.SatuSehatSync.TryEnqueueAppointment(appointment);
 			HistAppointments.CreateHistoryEntry(appointment.AptNum,HistAppointmentAction.Changed);
 		}
 
@@ -3639,6 +3643,9 @@ namespace HelianzBusiness{
 				|| appointment.AptStatus!=ApptStatus.Scheduled)						 //Or the appointment is no longer scheduled.
 			{
 				AlertItems.DeleteFor(AlertType.CallbackRequested,new List<long> { appointment.AptNum });
+			}
+			if(isSuccess && appointment.AptStatus==ApptStatus.Complete && appointmentOld.AptStatus!=ApptStatus.Complete) {
+				WebBridges.SatuSehat.SatuSehatSync.TryEnqueueAppointment(appointment);
 			}
 			return isSuccess;
 		}

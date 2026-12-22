@@ -72,7 +72,10 @@ namespace HelianzBusiness{
 				vitalsign.VitalsignNum=Meth.GetLong(MethodBase.GetCurrentMethod(),vitalsign);
 				return vitalsign.VitalsignNum;
 			}
-			return Crud.VitalsignCrud.Insert(vitalsign);
+			long vitalsignNum=Crud.VitalsignCrud.Insert(vitalsign);
+			vitalsign.VitalsignNum=vitalsignNum;
+			WebBridges.SatuSehat.SatuSehatSync.TryEnqueueVitalsign(vitalsign);
+			return vitalsignNum;
 		}
 
 		///<summary></summary>
@@ -82,6 +85,7 @@ namespace HelianzBusiness{
 				return;
 			}
 			Crud.VitalsignCrud.Update(vitalsign);
+			WebBridges.SatuSehat.SatuSehatSync.TryEnqueueVitalsign(vitalsign);
 		}
 
 		///<summary></summary>
@@ -89,7 +93,11 @@ namespace HelianzBusiness{
 			if(RemotingClient.MiddleTierRole==MiddleTierRole.ClientMT){
 				return Meth.GetBool(MethodBase.GetCurrentMethod(),vitalsign,vitalsignOld);
 			}
-			return Crud.VitalsignCrud.Update(vitalsign,vitalsignOld);
+			bool isUpdated=Crud.VitalsignCrud.Update(vitalsign,vitalsignOld);
+			if(isUpdated) {
+				WebBridges.SatuSehat.SatuSehatSync.TryEnqueueVitalsign(vitalsign);
+			}
+			return isUpdated;
 		}
 
 		///<summary></summary>

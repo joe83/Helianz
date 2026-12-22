@@ -1733,6 +1733,14 @@ namespace HelianzBusiness {
 				note.Signature=procedure.Signature;
 				ProcNotes.Insert(note);
 			}
+			if(hasChanged && procedure.ProcStatus==ProcStat.C) {
+				if(oldProcedure.ProcStatus!=ProcStat.C) {
+					WebBridges.SatuSehat.SatuSehatSync.TryEnqueueProcedures(new List<Procedure> { procedure });
+				}
+				else if(oldProcedure.DiagnosticCode!=procedure.DiagnosticCode && !string.IsNullOrWhiteSpace(procedure.DiagnosticCode)) {
+					WebBridges.SatuSehat.SatuSehatSync.TryEnqueueConditionForProcedure(procedure);
+				}
+			}
 			return hasChanged;
 		}
 
@@ -5671,6 +5679,7 @@ namespace HelianzBusiness {
 					Adjustments.AddSalesTaxIfNoneExists(listProcedures[i]);
 				}
 			}
+			WebBridges.SatuSehat.SatuSehatSync.TryEnqueueProcedures(listProcedures);
 		}
 
 		///<summary>Used in mobile applications.</summary>

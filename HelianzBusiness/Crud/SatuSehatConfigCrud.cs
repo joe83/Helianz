@@ -48,6 +48,7 @@ namespace HelianzBusiness.Crud {
 			foreach(DataRow row in table.Rows) {
 				satuSehatConfig=new SatuSehatConfig();
 				satuSehatConfig.SatuSehatConfigNum = PIn.Long  (row["SatuSehatConfigNum"].ToString());
+				satuSehatConfig.ClinicNum          = PIn.Long  (row["ClinicNum"].ToString());
 				satuSehatConfig.ClientId           = PIn.String(row["ClientId"].ToString());
 				satuSehatConfig.ClientSecret       = PIn.String(row["ClientSecret"].ToString());
 				satuSehatConfig.OrganizationId     = PIn.String(row["OrganizationId"].ToString());
@@ -80,6 +81,7 @@ namespace HelianzBusiness.Crud {
 			}
 			DataTable table=new DataTable(tableName);
 			table.Columns.Add("SatuSehatConfigNum");
+			table.Columns.Add("ClinicNum");
 			table.Columns.Add("ClientId");
 			table.Columns.Add("ClientSecret");
 			table.Columns.Add("OrganizationId");
@@ -94,6 +96,7 @@ namespace HelianzBusiness.Crud {
 			foreach(SatuSehatConfig satuSehatConfig in listSatuSehatConfigs) {
 				table.Rows.Add(new object[] {
 					POut.Long  (satuSehatConfig.SatuSehatConfigNum),
+					POut.Long  (satuSehatConfig.ClinicNum),
 					POut.String(satuSehatConfig.ClientId),
 					POut.String(satuSehatConfig.ClientSecret),
 					POut.String(satuSehatConfig.OrganizationId),
@@ -124,12 +127,13 @@ namespace HelianzBusiness.Crud {
 			if(useExistingPK || PrefC.RandomKeys) {
 				command+="SatuSehatConfigNum,";
 			}
-			command+="ClientId,ClientSecret,OrganizationId,Environment,AccessToken,TokenExpiresAt,IsEnabled,Note,LocationId,SyncLockHost,SyncLockAt) VALUES(";
+			command+="ClinicNum,ClientId,ClientSecret,OrganizationId,Environment,AccessToken,TokenExpiresAt,IsEnabled,Note,LocationId,SyncLockHost,SyncLockAt) VALUES(";
 			if(useExistingPK || PrefC.RandomKeys) {
 				command+=POut.Long(satuSehatConfig.SatuSehatConfigNum)+",";
 			}
 			command+=
-				 "'"+POut.String(satuSehatConfig.ClientId)+"',"
+				     POut.Long  (satuSehatConfig.ClinicNum)+","
+				+"'"+POut.String(satuSehatConfig.ClientId)+"',"
 				+"'"+POut.String(satuSehatConfig.ClientSecret)+"',"
 				+"'"+POut.String(satuSehatConfig.OrganizationId)+"',"
 				+"'"+POut.String(satuSehatConfig.Environment.ToString())+"',"
@@ -164,12 +168,13 @@ namespace HelianzBusiness.Crud {
 			if(isRandomKeys || useExistingPK) {
 				command+="SatuSehatConfigNum,";
 			}
-			command+="ClientId,ClientSecret,OrganizationId,Environment,AccessToken,TokenExpiresAt,IsEnabled,Note,LocationId,SyncLockHost,SyncLockAt) VALUES(";
+			command+="ClinicNum,ClientId,ClientSecret,OrganizationId,Environment,AccessToken,TokenExpiresAt,IsEnabled,Note,LocationId,SyncLockHost,SyncLockAt) VALUES(";
 			if(isRandomKeys || useExistingPK) {
 				command+=POut.Long(satuSehatConfig.SatuSehatConfigNum)+",";
 			}
 			command+=
-				 "'"+POut.String(satuSehatConfig.ClientId)+"',"
+				     POut.Long  (satuSehatConfig.ClinicNum)+","
+				+"'"+POut.String(satuSehatConfig.ClientId)+"',"
 				+"'"+POut.String(satuSehatConfig.ClientSecret)+"',"
 				+"'"+POut.String(satuSehatConfig.OrganizationId)+"',"
 				+"'"+POut.String(satuSehatConfig.Environment.ToString())+"',"
@@ -192,6 +197,7 @@ namespace HelianzBusiness.Crud {
 		///<summary>Updates one SatuSehatConfig in the database.</summary>
 		public static void Update(SatuSehatConfig satuSehatConfig) {
 			string command="UPDATE satusehatconfig SET "
+				+"ClinicNum       =  "+POut.Long  (satuSehatConfig.ClinicNum)+", "
 				+"ClientId        = '"+POut.String(satuSehatConfig.ClientId)+"', "
 				+"ClientSecret    = '"+POut.String(satuSehatConfig.ClientSecret)+"', "
 				+"OrganizationId  = '"+POut.String(satuSehatConfig.OrganizationId)+"', "
@@ -210,6 +216,10 @@ namespace HelianzBusiness.Crud {
 		///<summary>Updates one SatuSehatConfig in the database.  Uses an old object to compare to, and only alters changed fields.  Returns true if an update occurred.</summary>
 		public static bool Update(SatuSehatConfig satuSehatConfig,SatuSehatConfig oldSatuSehatConfig) {
 			string command="";
+			if(satuSehatConfig.ClinicNum != oldSatuSehatConfig.ClinicNum) {
+				if(command!="") { command+=",";}
+				command+="ClinicNum = "+POut.Long(satuSehatConfig.ClinicNum)+"";
+			}
 			if(satuSehatConfig.ClientId != oldSatuSehatConfig.ClientId) {
 				if(command!="") { command+=",";}
 				command+="ClientId = '"+POut.String(satuSehatConfig.ClientId)+"'";

@@ -24,14 +24,20 @@ namespace HelianzBusiness.WebBridges.SatuSehat {
 		private const int TOKEN_REFRESH_BUFFER_SECONDS=60;
 
 		private readonly SatuSehatConfig _config;
-		private static readonly HttpClient _httpClient=new HttpClient();
+		private readonly bool _persistToken;
 
-		///<summary>Initialises the API with the given config.  Call SatuSehatConfigs.GetOne() to obtain it.</summary>
-		public SatuSehatApi(SatuSehatConfig config) {
+		static SatuSehatApi() {
+			//Ensure TLS 1.2 is enabled on .NET Framework 4.8 for Kemenkes SATUSEHAT endpoints.
+			ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+		}
+
+		///<summary>Initialises the API with the given config. Set <paramref name="persistToken"/> to false for transient connection tests.</summary>
+		public SatuSehatApi(SatuSehatConfig config,bool persistToken=true) {
 			if(config==null) {
 				throw new ArgumentNullException("config");
 			}
 			_config=config;
+			_persistToken=persistToken;
 		}
 
 		///<summary>Returns the base URL for the current environment.</summary>
@@ -71,8 +77,10 @@ namespace HelianzBusiness.WebBridges.SatuSehat {
 			if(string.IsNullOrEmpty(accessToken)) {
 				throw new ODException("SatuSehat token response did not contain access_token.\r\nResponse: "+responseJson);
 			}
-			//Persist the new token.
-			SatuSehatConfigs.UpdateToken(_config.SatuSehatConfigNum,accessToken,expiresAt);
+			//Persist the new token when using a stored clinic configuration.
+			if(_persistToken && _config.SatuSehatConfigNum>0) {
+				SatuSehatConfigs.UpdateToken(_config.SatuSehatConfigNum,accessToken,expiresAt);
+			}
 			_config.AccessToken=accessToken;
 			_config.TokenExpiresAt=expiresAt;
 			return accessToken;

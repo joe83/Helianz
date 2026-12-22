@@ -28,6 +28,7 @@ namespace Helianz{
 			this.butCodeImport = new Helianz.UI.Button();
 			this.butRxNorm = new Helianz.UI.Button();
 			this.butICD9s = new Helianz.UI.Button();
+			this.butICD10s = new Helianz.UI.Button();
 			this.butSnomeds = new Helianz.UI.Button();
 			this.butProviderKeys = new Helianz.UI.Button();
 			this.butPortalSetup = new Helianz.UI.Button();
@@ -53,10 +54,12 @@ namespace Helianz{
 			this.groupCodeSystems.Controls.Add(this.butCodeImport);
 			this.groupCodeSystems.Controls.Add(this.butRxNorm);
 			this.groupCodeSystems.Controls.Add(this.butICD9s);
+			this.groupCodeSystems.Controls.Add(this.butICD10s);
 			this.groupCodeSystems.Controls.Add(this.butSnomeds);
+			this.groupCodeSystems.Controls.Add(this.butLoincs);
 			this.groupCodeSystems.Location = new System.Drawing.Point(202, 34);
 			this.groupCodeSystems.Name = "groupCodeSystems";
-			this.groupCodeSystems.Size = new System.Drawing.Size(152, 203);
+			this.groupCodeSystems.Size = new System.Drawing.Size(152, 241);
 			this.groupCodeSystems.TabIndex = 136;
 			this.groupCodeSystems.TabStop = false;
 			this.groupCodeSystems.Text = "Code Systems";
@@ -73,7 +76,7 @@ namespace Helianz{
 			// 
 			// butRxNorm
 			// 
-			this.butRxNorm.Location = new System.Drawing.Point(12, 95);
+			this.butRxNorm.Location = new System.Drawing.Point(12, 133);
 			this.butRxNorm.Name = "butRxNorm";
 			this.butRxNorm.Size = new System.Drawing.Size(128, 24);
 			this.butRxNorm.TabIndex = 10;
@@ -89,9 +92,18 @@ namespace Helianz{
 			this.butICD9s.Text = "ICD9s";
 			this.butICD9s.Click += new System.EventHandler(this.butICD9s_Click);
 			// 
+			// butICD10s
+			// 
+			this.butICD10s.Location = new System.Drawing.Point(12, 95);
+			this.butICD10s.Name = "butICD10s";
+			this.butICD10s.Size = new System.Drawing.Size(128, 24);
+			this.butICD10s.TabIndex = 13;
+			this.butICD10s.Text = "ICD10s";
+			this.butICD10s.Click += new System.EventHandler(this.butICD10s_Click);
+			// 
 			// butSnomeds
 			// 
-			this.butSnomeds.Location = new System.Drawing.Point(12, 133);
+			this.butSnomeds.Location = new System.Drawing.Point(12, 171);
 			this.butSnomeds.Name = "butSnomeds";
 			this.butSnomeds.Size = new System.Drawing.Size(128, 24);
 			this.butSnomeds.TabIndex = 12;
@@ -118,7 +130,7 @@ namespace Helianz{
 			// 
 			// butOIDs
 			// 
-			this.butOIDs.Location = new System.Drawing.Point(214, 319);
+			this.butOIDs.Location = new System.Drawing.Point(214, 357);
 			this.butOIDs.Name = "butOIDs";
 			this.butOIDs.Size = new System.Drawing.Size(128, 24);
 			this.butOIDs.TabIndex = 140;
@@ -127,7 +139,7 @@ namespace Helianz{
 			// 
 			// butEhrTriggers
 			// 
-			this.butEhrTriggers.Location = new System.Drawing.Point(214, 243);
+			this.butEhrTriggers.Location = new System.Drawing.Point(214, 281);
 			this.butEhrTriggers.Name = "butEhrTriggers";
 			this.butEhrTriggers.Size = new System.Drawing.Size(128, 24);
 			this.butEhrTriggers.TabIndex = 138;
@@ -136,7 +148,7 @@ namespace Helianz{
 			// 
 			// butTimeSynch
 			// 
-			this.butTimeSynch.Location = new System.Drawing.Point(214, 281);
+			this.butTimeSynch.Location = new System.Drawing.Point(214, 319);
 			this.butTimeSynch.Name = "butTimeSynch";
 			this.butTimeSynch.Size = new System.Drawing.Size(128, 24);
 			this.butTimeSynch.TabIndex = 15;
@@ -145,7 +157,7 @@ namespace Helianz{
 			// 
 			// butLoincs
 			// 
-			this.butLoincs.Location = new System.Drawing.Point(214, 205);
+			this.butLoincs.Location = new System.Drawing.Point(12, 209);
 			this.butLoincs.Name = "butLoincs";
 			this.butLoincs.Size = new System.Drawing.Size(128, 24);
 			this.butLoincs.TabIndex = 11;
@@ -250,7 +262,6 @@ namespace Helianz{
 			this.Controls.Add(this.butOIDs);
 			this.Controls.Add(this.butEhrTriggers);
 			this.Controls.Add(this.butTimeSynch);
-			this.Controls.Add(this.butLoincs);
 			this.Controls.Add(this.groupCodeSystems);
 			this.Controls.Add(this.butEducationalResources);
 			this.Controls.Add(this.butInboundEmail);
@@ -273,6 +284,7 @@ namespace Helianz{
 
 		#endregion
 		private UI.Button butICD9s;
+		private UI.Button butICD10s;
 		private UI.Button butAllergies;
 		private UI.Button butVaccineDef;
 		private UI.Button butDrugManufacturer;

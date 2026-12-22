@@ -62,6 +62,11 @@ namespace Helianz {
 			FormE.ShowDialog();
 		}
 
+		private void butICD10s_Click(object sender,EventArgs e) {
+			using FormIcd10s formIcd10s=new FormIcd10s();
+			formIcd10s.ShowDialog();
+		}
+
 		private void butAllergies_Click(object sender,EventArgs e) {
 			using FormAllergySetup FAS=new FormAllergySetup();
 			FAS.ShowDialog();

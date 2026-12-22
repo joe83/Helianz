@@ -48,6 +48,7 @@ namespace HelianzBusiness.Crud {
 			foreach(DataRow row in table.Rows) {
 				satuSehatStatus=new SatuSehatStatus();
 				satuSehatStatus.SatuSehatStatusNum = PIn.Long  (row["SatuSehatStatusNum"].ToString());
+				satuSehatStatus.ClinicNum          = PIn.Long  (row["ClinicNum"].ToString());
 				satuSehatStatus.PatNum             = PIn.Long  (row["PatNum"].ToString());
 				string resourceType=row["ResourceType"].ToString();
 				if(resourceType=="") {
@@ -87,6 +88,7 @@ namespace HelianzBusiness.Crud {
 			}
 			DataTable table=new DataTable(tableName);
 			table.Columns.Add("SatuSehatStatusNum");
+			table.Columns.Add("ClinicNum");
 			table.Columns.Add("PatNum");
 			table.Columns.Add("ResourceType");
 			table.Columns.Add("LocalResourceId");
@@ -99,6 +101,7 @@ namespace HelianzBusiness.Crud {
 			foreach(SatuSehatStatus satuSehatStatus in listSatuSehatStatuses) {
 				table.Rows.Add(new object[] {
 					POut.Long  (satuSehatStatus.SatuSehatStatusNum),
+					POut.Long  (satuSehatStatus.ClinicNum),
 					POut.Long  (satuSehatStatus.PatNum),
 					POut.String(satuSehatStatus.ResourceType.ToString()),
 					POut.Long  (satuSehatStatus.LocalResourceId),
@@ -127,12 +130,13 @@ namespace HelianzBusiness.Crud {
 			if(useExistingPK || PrefC.RandomKeys) {
 				command+="SatuSehatStatusNum,";
 			}
-			command+="PatNum,ResourceType,LocalResourceId,IhsId,SyncStatus,LastSyncAt,ErrorMessage,RetryCount,DateTimeInsert) VALUES(";
+			command+="ClinicNum,PatNum,ResourceType,LocalResourceId,IhsId,SyncStatus,LastSyncAt,ErrorMessage,RetryCount,DateTimeInsert) VALUES(";
 			if(useExistingPK || PrefC.RandomKeys) {
 				command+=POut.Long(satuSehatStatus.SatuSehatStatusNum)+",";
 			}
 			command+=
-				     POut.Long  (satuSehatStatus.PatNum)+","
+				     POut.Long  (satuSehatStatus.ClinicNum)+","
+				+    POut.Long  (satuSehatStatus.PatNum)+","
 				+"'"+POut.String(satuSehatStatus.ResourceType.ToString())+"',"
 				+    POut.Long  (satuSehatStatus.LocalResourceId)+","
 				+"'"+POut.String(satuSehatStatus.IhsId)+"',"
@@ -165,12 +169,13 @@ namespace HelianzBusiness.Crud {
 			if(isRandomKeys || useExistingPK) {
 				command+="SatuSehatStatusNum,";
 			}
-			command+="PatNum,ResourceType,LocalResourceId,IhsId,SyncStatus,LastSyncAt,ErrorMessage,RetryCount,DateTimeInsert) VALUES(";
+			command+="ClinicNum,PatNum,ResourceType,LocalResourceId,IhsId,SyncStatus,LastSyncAt,ErrorMessage,RetryCount,DateTimeInsert) VALUES(";
 			if(isRandomKeys || useExistingPK) {
 				command+=POut.Long(satuSehatStatus.SatuSehatStatusNum)+",";
 			}
 			command+=
-				     POut.Long  (satuSehatStatus.PatNum)+","
+				     POut.Long  (satuSehatStatus.ClinicNum)+","
+				+    POut.Long  (satuSehatStatus.PatNum)+","
 				+"'"+POut.String(satuSehatStatus.ResourceType.ToString())+"',"
 				+    POut.Long  (satuSehatStatus.LocalResourceId)+","
 				+"'"+POut.String(satuSehatStatus.IhsId)+"',"
@@ -191,6 +196,7 @@ namespace HelianzBusiness.Crud {
 		///<summary>Updates one SatuSehatStatus in the database.</summary>
 		public static void Update(SatuSehatStatus satuSehatStatus) {
 			string command="UPDATE satusehatstatus SET "
+				+"ClinicNum       =  "+POut.Long  (satuSehatStatus.ClinicNum)+", "
 				+"PatNum          =  "+POut.Long  (satuSehatStatus.PatNum)+", "
 				+"ResourceType    = '"+POut.String(satuSehatStatus.ResourceType.ToString())+"', "
 				+"LocalResourceId =  "+POut.Long  (satuSehatStatus.LocalResourceId)+", "
@@ -207,6 +213,10 @@ namespace HelianzBusiness.Crud {
 		///<summary>Updates one SatuSehatStatus in the database.  Uses an old object to compare to, and only alters changed fields.  Returns true if an update occurred.</summary>
 		public static bool Update(SatuSehatStatus satuSehatStatus,SatuSehatStatus oldSatuSehatStatus) {
 			string command="";
+			if(satuSehatStatus.ClinicNum != oldSatuSehatStatus.ClinicNum) {
+				if(command!="") { command+=",";}
+				command+="ClinicNum = "+POut.Long(satuSehatStatus.ClinicNum)+"";
+			}
 			if(satuSehatStatus.PatNum != oldSatuSehatStatus.PatNum) {
 				if(command!="") { command+=",";}
 				command+="PatNum = "+POut.Long(satuSehatStatus.PatNum)+"";

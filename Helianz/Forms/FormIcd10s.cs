@@ -25,6 +25,7 @@ namespace Helianz {
 			if(!IsSelectionMode) {
 				butOK.Visible=false;
 			}
+			FillGrid();
 			ActiveControl=textCode;
 		}
 		
@@ -82,7 +83,12 @@ namespace Helianz {
 
 		private void gridMain_CellDoubleClick(object sender,ODGridClickEventArgs e) {
 			if(IsSelectionMode) {
-				Icd10Selected=(Icd10)gridMain.ListGridRows[e.Row].Tag;
+				Icd10 selected=(Icd10)gridMain.ListGridRows[e.Row].Tag;
+				if(selected.IsCode=="0") {
+					MsgBox.Show(this,"This is a category header, not a specific ICD-10 diagnosis code. Please select a sub-code.");
+					return;
+				}
+				Icd10Selected=selected;
 				DialogResult=DialogResult.OK;
 				return;
 			}
@@ -116,7 +122,12 @@ namespace Helianz {
 				MsgBox.Show(this,"Please select an item first.");
 				return;
 			}
-			Icd10Selected=(Icd10)gridMain.ListGridRows[gridMain.GetSelectedIndex()].Tag;
+			Icd10 selected=(Icd10)gridMain.ListGridRows[gridMain.GetSelectedIndex()].Tag;
+			if(selected.IsCode=="0") {
+				MsgBox.Show(this,"This is a category header, not a specific ICD-10 diagnosis code. Please select a sub-code.");
+				return;
+			}
+			Icd10Selected=selected;
 			DialogResult=DialogResult.OK;
 		}
 
